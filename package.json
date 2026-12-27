@@ -1,11 +1,16 @@
 {
   "name": "whatsapp-ai-bot",
-  "version": "2.0.0",
-  "description": "Portable WhatsApp AI Auto-Reply Bot with Desktop-like Web Dashboard, Personal Info Manager & Contact Summaries",
+  "version": "2.1.0",
+  "description": "Portable WhatsApp AI Personal Assistant Studio (Windows .exe, Linux GUI & CLI, macOS, Android Termux, Docker)",
   "type": "module",
-  "main": "index.js",
+  "main": "desktop/main.cjs",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "cli": "node index.js --cli",
+    "gui": "electron desktop/main.cjs",
+    "build:win": "electron-builder --win portable",
+    "build:linux": "electron-builder --linux AppImage deb",
+    "build:mac": "electron-builder --mac dmg"
   },
   "engines": {
     "node": ">=18.17.0"
@@ -18,5 +23,41 @@
     "pino": "^9.6.0",
     "qrcode": "^1.5.4",
     "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.blancho.whatsapp-ai-studio",
+    "productName": "WhatsApp AI Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.js",
+      "desktop/**/*",
+      "public/**/*",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "WhatsApp-AI-Studio-Windows.exe"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Utility",
+      "artifactName": "WhatsApp-AI-Studio-Linux.${ext}"
+    },
+    "mac": {
+      "target": ["dmg"],
+      "artifactName": "WhatsApp-AI-Studio-Mac.${ext}"
+    }
   }
 }

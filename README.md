@@ -28,17 +28,22 @@ Works on **Windows, Android (Termux), Linux, macOS, and Docker**!
 ```text
 whatsapp-ai-bot/
 ├── Windows/
-│   └── start-windows.bat          # Windows 1-click launcher
+│   ├── start-windows.bat          # Windows quick launcher (browser dashboard)
+│   └── build-exe.bat              # Builds standalone WhatsApp-AI-Studio-Windows.exe
+├── Linux/
+│   ├── start-linux-gui.sh         # Linux Desktop GUI App (no browser needed)
+│   ├── start-linux-cli.sh         # Linux Terminal CLI Mode (no GUI/browser needed)
+│   └── start-linux.sh             # Linux Web Dashboard launcher
 ├── Android-Termux/
 │   └── start-android-termux.sh    # Android Termux launcher
-├── Linux/
-│   └── start-linux.sh             # Linux launcher
 ├── Mac/
 │   └── start-mac.command          # macOS launcher
 ├── Docker/
 │   └── Dockerfile                 # 24/7 Docker server image
-├── public/                        # Web Dashboard UI (HTML/CSS/JS)
-├── index.js                       # Main bot & local Express server
+├── desktop/
+│   └── main.cjs                   # Electron native desktop window wrapper
+├── public/                        # Dashboard UI (HTML/CSS/JS)
+├── index.js                       # Main bot + Express API + CLI mode (--cli)
 ├── package.json
 └── .env.example
 ```
@@ -54,25 +59,14 @@ whatsapp-ai-bot/
 
 ---
 
-### 1. Windows (Step-by-Step)
+### 1. Windows (Standalone `.exe` Desktop App OR Quick Script)
 
-1. **Install Node.js LTS** (if not installed):
-   - Download and install **Node.js LTS** from [https://nodejs.org/](https://nodejs.org/) (Windows Installer `.msi`), **OR** run in PowerShell:
-     ```powershell
-     winget install OpenJS.NodeJS.LTS
-     ```
-2. **Download / Clone this project:**
-   ```powershell
-   git clone https://github.com/Blancho-nokrek/whatsapp-ai-bot.git
-   cd whatsapp-ai-bot
-   ```
-   *(Or click **Code → Download ZIP** on GitHub and extract it to your Desktop.)*
-3. **Start the Software:**
-   - Open the **`Windows`** folder and double-click **`start-windows.bat`**.
-   - On the first run, it automatically installs packages (`npm install`) and opens **`http://localhost:3456`** in your browser!
-   - *(Keep the black terminal window minimized while the bot is running; closing it stops the bot.)*
-4. **Connect Gemini API Key & WhatsApp:**
-   - See **"How to Connect Inside the Software"** below.
+- **Option A — Standalone `.exe` Desktop App (No Browser Needed!):**
+  1. Run `Windows\build-exe.bat` (or `npm install && npm run build:win`).
+  2. It creates **`dist\WhatsApp-AI-Studio-Windows.exe`** — a real portable Windows desktop app! Double-click it on any Windows PC (no Chrome/browser or Node.js needed).
+- **Option B — Quick Script:**
+  1. Install **Node.js LTS** from [https://nodejs.org/](https://nodejs.org/) (or `winget install OpenJS.NodeJS.LTS`).
+  2. Clone this repo (`git clone https://github.com/Blancho-nokrek/whatsapp-ai-bot.git`) and double-click **`Windows\start-windows.bat`**.
 
 ---
 
@@ -99,7 +93,7 @@ whatsapp-ai-bot/
 
 ---
 
-### 3. Linux (Ubuntu / Debian / Fedora / Arch / VPS) — Step-by-Step
+### 3. Linux — Both GUI Desktop App & CLI Terminal Mode
 
 1. **Install Git & Node.js 18+ (if not installed):**
    - Ubuntu / Debian:
@@ -110,15 +104,24 @@ whatsapp-ai-bot/
      ```
    - Fedora: `sudo dnf install -y git nodejs npm`
    - Arch: `sudo pacman -S --noconfirm git nodejs npm`
-2. **Clone & Run:**
+2. **Clone:**
    ```bash
    git clone https://github.com/Blancho-nokrek/whatsapp-ai-bot.git
    cd whatsapp-ai-bot
-   chmod +x Linux/start-linux.sh
-   ./Linux/start-linux.sh
    ```
-3. **Open Dashboard:**
-   - Open **`http://localhost:3456`** in your browser (on a remote VPS, use SSH port forwarding: `ssh -L 3456:localhost:3456 user@your-server-ip`).
+3. **Choose GUI or CLI:**
+   - **Linux GUI Desktop App (Native Window, no browser):**
+     ```bash
+     chmod +x Linux/start-linux-gui.sh
+     ./Linux/start-linux-gui.sh
+     ```
+     *(To build standalone Linux installers `.AppImage` & `.deb`: run `npm run build:linux`)*
+   - **Linux CLI Mode (Pure Terminal — great for VPS/SSH, zero GUI):**
+     ```bash
+     chmod +x Linux/start-linux-cli.sh
+     ./Linux/start-linux-cli.sh
+     ```
+     CLI commands: `/status`, `/pause`, `/resume`, `/contacts`, `/groups`, `/daily <text>`, `/apikey <key>`, `/help`, `/quit`.
 
 ---
 

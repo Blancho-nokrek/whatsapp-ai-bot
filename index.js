@@ -1,6 +1,7 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
+import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import makeWASocket, {
@@ -16,8 +17,10 @@ import qrcodeTerminal from "qrcode-terminal";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const IS_CLI_MODE = process.argv.includes("--cli");
 const PORT = Number(process.env.PORT || 3456);
-const DATA_DIR = path.join(__dirname, "data");
+const STORAGE_ROOT = process.env.WA_BOT_DATA_DIR ? path.resolve(process.env.WA_BOT_DATA_DIR) : __dirname;
+const DATA_DIR = path.join(STORAGE_ROOT, "data");
 const PROFILE_FILE = path.join(DATA_DIR, "profile.json");
 const CONTACTS_FILE = path.join(DATA_DIR, "contacts.json");
 const LEARNING_FILE = path.join(DATA_DIR, "learning.json");
@@ -26,8 +29,8 @@ const DAILY_FILE = path.join(DATA_DIR, "daily.json");
 const GROUPS_FILE = path.join(DATA_DIR, "groups.json");
 const RULES_FILE = path.join(DATA_DIR, "rules.json");
 const PERSON_GUIDES_FILE = path.join(DATA_DIR, "personGuides.json");
-const LEGACY_AUTH_DIR = path.join(__dirname, "auth_info");
-const ACCOUNTS_AUTH_ROOT = path.join(__dirname, "auth_accounts");
+const LEGACY_AUTH_DIR = path.join(STORAGE_ROOT, "auth_info");
+const ACCOUNTS_AUTH_ROOT = path.join(STORAGE_ROOT, "auth_accounts");
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -1548,11 +1551,102 @@ app.post("/api/reset-auth", async (_req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+function startInteractiveCli() {
   console.log("\n========================================================");
-  console.log(`  WhatsApp AI Bot Software Dashboard ready!`);
-  console.log(`  Browser-e open koro: http://localhost:${PORT}`);
+  console.log("  WhatsApp AI Studio — Terminal CLI Mode");
+  console.log("  Commands: /status /pause /resume /contacts /groups");
+  console.log("            /daily <text> /apikey <key> /help /quit");
   console.log("========================================================\n");
+
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+    prompt: "wa-bot> ",
+  });
+  rl.prompt();
+
+  rl.on("line", (line) => {
+    const input = line.trim();
+    if (!input) {
+      rl.prompt();
+      return;
+    }
+
+    const [cmd, ...rest] = input.split(" ");
+    const arg = rest.join(" ").trim();
+
+    switch (cmd.toLowerCase()) {
+      case "/help":
+        console.log("Commands:\n  /status          - Connection & bot status\n  /pause           - Pause auto-reply\n  /resume          - Resume auto-reply\n  /contacts        - Show contact Bangla summaries\n  /groups          - Show group Bangla summaries\n  /daily <text>    - Add a daily update\n  /apikey <key>    - Save Gemini API key\n  /quit            - Exit bot");
+        break;
+      case "/status":
+        console.log(`Status: ${connectionStatus} | Phone: ${connectedPhone || "-"} | Auto-Reply: ${profile.botEnabled ? "ON" : "PAUSED"} | API Key: ${getActiveApiKey() ? "SET" : "MISSING"} | Contacts: ${Object.keys(contacts).length} | Groups: ${Object.keys(groups).length}`);
+        break;
+      case "/pause":
+        profile.botEnabled = false;
+        saveJson(PROFILE_FILE, profile);
+        console.log("Auto-Reply PAUSED.");
+        break;
+      case "/resume":
+        profile.botEnabled = true;
+        saveJson(PROFILE_FILE, profile);
+        console.log("Auto-Reply ON.");
+        break;
+      case "/contacts": {
+        const list = Object.values(contacts);
+        if (!list.length) console.log("No contacts yet.");
+        for (const c of list) {
+          console.log(`- ${c.name} (+${c.phone}) [${c.funMode ? "Moja" : "Formal"}]: ${c.summary || "(no summary)"}`);
+        }
+        break;
+      }
+      case "/groups": {
+        const list = Object.values(groups);
+        if (!list.length) console.log("No groups yet.");
+        for (const g of list) {
+          console.log(`- ${g.name} (${g.messageCount} msgs, READ-ONLY): ${g.summary || "(no summary)"}`);
+        }
+        break;
+      }
+      case "/daily":
+        if (!arg) {
+          dailyUpdates.forEach((d, i) => console.log(`${i + 1}. ${d.text}`));
+          if (!dailyUpdates.length) console.log("No daily updates. Use: /daily Ami barite achi");
+        } else {
+          dailyUpdates.push({ id: `d_${Date.now()}`, text: arg, createdAt: new Date().toISOString() });
+          saveJson(DAILY_FILE, dailyUpdates);
+          console.log(`Added #${dailyUpdates.length}: ${arg}`);
+        }
+        break;
+      case "/apikey":
+        if (!arg) {
+          console.log("Usage: /apikey AIzaSy...");
+        } else {
+          profile.geminiApiKey = arg;
+          saveJson(PROFILE_FILE, profile);
+          console.log("Gemini API Key saved!");
+        }
+        break;
+      case "/quit":
+      case "/exit":
+        console.log("Stopping WhatsApp AI Bot...");
+        process.exit(0);
+      default:
+        console.log(`Unknown command "${cmd}". Type /help for commands.`);
+    }
+    rl.prompt();
+  });
+}
+
+app.listen(PORT, "127.0.0.1", () => {
+  if (IS_CLI_MODE) {
+    startInteractiveCli();
+  } else {
+    console.log("\n========================================================");
+    console.log(`  WhatsApp AI Bot Software Dashboard ready!`);
+    console.log(`  Local URL: http://127.0.0.1:${PORT}`);
+    console.log("========================================================\n");
+  }
   startWhatsApp().catch((err) => {
     pushLog("error", `WhatsApp start error: ${err?.message || err}`);
   });
