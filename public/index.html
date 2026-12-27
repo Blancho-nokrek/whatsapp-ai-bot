@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp AI Bot — Personal Assistant Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">WA</div>
+        <div>
+          <h1>WhatsApp AI</h1>
+          <span class="subtitle">Personal Assistant</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span>Dashboard &amp; QR</span>
+        </button>
+        <button class="nav-btn" data-tab="contacts">
+          <span>Contacts &amp; Summary</span>
+          <span class="badge" id="nav-contact-count">0</span>
+        </button>
+        <button class="nav-btn" data-tab="groups">
+          <span>Group Summaries</span>
+          <span class="badge" id="nav-group-count">0</span>
+        </button>
+        <button class="nav-btn" data-tab="daily">
+          <span>Daily Updates</span>
+          <span class="badge" id="nav-daily-count">0</span>
+        </button>
+        <button class="nav-btn" data-tab="teach">
+          <span>Teach Bot</span>
+          <span class="badge" id="nav-rules-count">0</span>
+        </button>
+        <button class="nav-btn" data-tab="profile">
+          <span>My Info &amp; Style</span>
+        </button>
+        <button class="nav-btn" data-tab="upgrade">
+          <span>AI Self-Upgrade</span>
+          <span class="badge" id="nav-upgrade-level">Lv.0</span>
+        </button>
+        <button class="nav-btn" data-tab="accounts">
+          <span>Accounts &amp; API Key</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="sidebar-status">
+          <span class="dot"></span>
+          <span id="sidebar-status-text">Connecting...</span>
+        </div>
+        <button class="toggle-btn" id="btn-toggle-bot">Auto-Reply: ON</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Warning Banner if API key missing -->
+      <div class="alert-banner hidden" id="api-key-banner">
+        <strong>Gemini API Key dewa hoyni!</strong>
+        <span>"My Info &amp; Style" tab-e giye tomar free Gemini API Key save koro.</span>
+        <button class="btn-small" id="btn-go-profile">Key Boshao</button>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <header class="page-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Group messages strictly ignored • Personal chats-e Banglish auto-reply</p>
+          </div>
+          <button class="btn-outline" id="btn-reset-auth">Reset WhatsApp Login</button>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">WhatsApp Status</span>
+            <strong class="stat-value" id="stat-conn">Starting...</strong>
+            <small id="stat-phone"></small>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Contacts</span>
+            <strong class="stat-value" id="stat-contacts">0</strong>
+            <small>Personal chats tracked</small>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Messages</span>
+            <strong class="stat-value" id="stat-messages">0</strong>
+            <small>Incoming + AI Replies</small>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Reply Delay</span>
+            <strong class="stat-value" id="stat-delay">5s</strong>
+            <small id="stat-model">gemini-3.5-flash-lite</small>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card qr-card">
+            <h3>WhatsApp Connection</h3>
+            <div id="qr-area" class="qr-area">
+              <p class="muted">WhatsApp connect hocche, ektu wait koro...</p>
+            </div>
+          </div>
+
+          <div class="card log-card">
+            <h3>Live Activity</h3>
+            <div id="live-logs" class="live-logs">
+              <p class="muted">Kono activity nei ekhono...</p>
+            </div>
+            <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="inp-test-msg" class="search-input" style="flex:1;min-width:0;" placeholder="Bot test koro (e.g. Hi, kemon acho?)" />
+                <button class="btn-primary" id="btn-test-reply" type="button">Test AI</button>
+              </div>
+              <p id="test-reply-output" class="muted" style="margin-top:8px;"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CONTACTS & SUMMARY -->
+      <section class="tab-panel" id="tab-contacts">
+        <header class="page-header">
+          <div>
+            <h2>Contacts &amp; Conversation Summary</h2>
+            <p>Ke ki niye kotha boleche — nam sohokare AI auto-summary &amp; chat history</p>
+          </div>
+          <input type="search" id="contact-search" class="search-input" placeholder="Nam ba number khujo..." />
+        </header>
+
+        <div class="contacts-layout">
+          <div class="contact-list" id="contact-list">
+            <p class="muted empty-state">Keu personal message dile ekhane tar nam ar summary show korbe.</p>
+          </div>
+
+          <div class="contact-detail" id="contact-detail">
+            <div class="empty-detail">
+              <h3>Kono contact select koro</h3>
+              <p class="muted">Bam pasher list theke jekono nam-e click korle tar summary, note ar puro chat history dekhte pabe.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: GROUP SUMMARIES (READ-ONLY) -->
+      <section class="tab-panel" id="tab-groups">
+        <header class="page-header">
+          <div>
+            <h2>Group Summaries (Read-Only)</h2>
+            <p>Bot group-er sob message pore summary kore rakhbe — kintu group-e kokhono kono reply dibe na!</p>
+          </div>
+          <input type="search" id="group-search" class="search-input" placeholder="Group-er nam khujo..." />
+        </header>
+
+        <div class="contacts-layout">
+          <div class="contact-list" id="group-list">
+            <p class="muted empty-state">Kono group-e notun message ashle ekhane group-er nam ar AI summary show korbe.</p>
+          </div>
+
+          <div class="contact-detail" id="group-detail">
+            <div class="empty-detail">
+              <h3>Kono group select koro</h3>
+              <p class="muted">Bam pasher list theke jekono group-e click korle tar AI summary ar recent messages dekhte pabe. (Auto-reply 100% OFF for groups.)</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: DAILY UPDATES (1, 2, 3, 4, 5...) -->
+      <section class="tab-panel" id="tab-daily">
+        <header class="page-header">
+          <div>
+            <h2>Daily Updates (Protidiner Update)</h2>
+            <p>Ki kheyecho, kothay acho, ki korcho — 1, 2, 3, 4, 5 kore ek ek kore likhe rakho. Keu WhatsApp-e jiggesh korle bot ekhan thekei bolbe!</p>
+          </div>
+          <button class="btn-outline" id="btn-clear-daily" type="button">Clear All (Notun Din)</button>
+        </header>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Notun Update Add Koro</h3>
+          <form id="daily-add-form" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input
+              type="text"
+              id="inp-daily-text"
+              class="search-input"
+              style="flex:1;min-width:240px;"
+              placeholder="e.g. Sokale ruti ar dim kheyechi / Ekhon bashay achi / Bikale ber hobo..."
+            />
+            <button class="btn-primary" type="submit">+ Add Update</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Ajker List (<span id="daily-total-label">0</span>)</h3>
+          <div id="daily-list" style="display:flex;flex-direction:column;gap:10px;">
+            <p class="muted">Ekhono kono daily update add kora hoyni. Uporer box-e likhe "+ Add Update" click koro!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: TEACH BOT (WHEN -> WHAT TO SAY) -->
+      <section class="tab-panel" id="tab-teach">
+        <header class="page-header">
+          <div>
+            <h2>Teach Bot (Kokhon Ki Bolte Hobe)</h2>
+            <p>Bot-ke nije shikhie dao — kon obosthay ba kon proshno korle thik ki uttor dibe!</p>
+          </div>
+        </header>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Notun Niyom / Rule Shikhao</h3>
+          <form id="rule-add-form">
+            <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:12px;">
+              <label class="field" style="margin-bottom:0;">
+                <span>Kokhon? (Situation / Proshno)</span>
+                <input type="text" id="inp-rule-when" placeholder="e.g. Keu taka dhar chaile / Keu dekha korte chaile" />
+              </label>
+              <label class="field" style="margin-bottom:0;">
+                <span>Ki bolbe? (Bot-er Uttor)</span>
+                <input type="text" id="inp-rule-reply" placeholder="e.g. Bolbe ekhon hate taka nei, pore dekha jabe" />
+              </label>
+            </div>
+            <div class="form-actions" style="margin-top:12px;">
+              <button class="btn-primary" type="submit">+ Teach Bot</button>
+              <span class="save-msg" id="rule-save-msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Bot-ke Ja Ja Shikhano Hoyeche (<span id="rules-total-label">0</span>)</h3>
+          <div id="rules-list" style="display:flex;flex-direction:column;gap:10px;">
+            <p class="muted">Ekhono kono rule shikhano hoyni. Upore "Kokhon" ar "Ki bolbe" likhe "+ Teach Bot" click koro!</p>
+          </div>
+        </div>
+
+        <!-- Per-Person Style + WhatsApp Export Chat Import -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Kar Sathe Kivabe Kotha Bolbe (Import WhatsApp Chat)</h3>
+          <p class="muted" style="margin-bottom:14px;">
+            Specific kono manush-er sathe kivabe kotha bolte hobe sheta bole dao, ar WhatsApp theke <strong>Export Chat (.txt)</strong> upload kore dile bot ager sob kotha pore tar sathe thik tomar moto kore kotha bolbe!
+          </p>
+          <form id="person-guide-form">
+            <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:12px;">
+              <label class="field">
+                <span>Manush-tar WhatsApp Nam *</span>
+                <input type="text" id="inp-pg-name" placeholder="e.g. Pronoi Nokrek / Ammu / Boss" />
+              </label>
+              <label class="field">
+                <span>Phone Number (Optional)</span>
+                <input type="text" id="inp-pg-phone" placeholder="e.g. 8801711000000" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Tar sathe kivabe kotha bolbe? (Nijer Instruction)</span>
+              <textarea id="inp-pg-style" rows="2" placeholder="e.g. Amar close friend, 'tui' bole moja kore kotha bolbe / Amar senior, 'apni' bole respect diye kotha bolbe..."></textarea>
+            </label>
+
+            <label class="field">
+              <span>WhatsApp Export Chat (.txt file) Upload Koro (Optional)</span>
+              <input type="file" id="inp-pg-file" accept=".txt,text/plain" />
+              <small id="pg-file-info">WhatsApp → Chat Open → 3 Dots → More → Export Chat → Without Media (.txt file select koro)</small>
+            </label>
+
+            <label class="field">
+              <span>Athoba Chat Copy-Paste Koro (Optional)</span>
+              <textarea id="inp-pg-chat" rows="3" placeholder="Chaile ekhaneo ager kichu chat paste kore dite paro..."></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button class="btn-primary" id="btn-save-pg" type="submit">+ Save &amp; Analyze Chat</button>
+              <span class="save-msg" id="pg-save-msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Saved Person Guides (<span id="pg-total-label">0</span>)</h3>
+          <div id="person-guides-list" style="display:flex;flex-direction:column;gap:12px;">
+            <p class="muted">Ekhono kono specific manush-er guide add kora hoyni.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MY INFO & STYLE -->
+      <section class="tab-panel" id="tab-profile">
+        <header class="page-header">
+          <div>
+            <h2>My Information &amp; Speaking Style</h2>
+            <p>Ekhane tomar sob information ar kotha bolar dhoron update kore rakho — bot thik tomar moto kore reply dibe</p>
+          </div>
+        </header>
+
+        <form id="profile-form" class="profile-form">
+          <div class="form-grid">
+            <div class="card">
+              <h3>Amar Porichoy &amp; Current Update</h3>
+
+              <label class="field">
+                <span>Tomar Nam (Owner Name)</span>
+                <input type="text" id="inp-ownerName" placeholder="e.g. Shapla / Rahim" />
+              </label>
+
+              <label class="field">
+                <span>Ekhon Tomar Obostha / Current Status</span>
+                <textarea id="inp-currentStatus" rows="2" placeholder="e.g. Ekhon class/office-e achi, rat 8tar por free hobo."></textarea>
+              </label>
+
+              <label class="field">
+                <span>Amar Sob Information (Knowledge Base)</span>
+                <textarea id="inp-aboutMe" rows="7" placeholder="Ekhane tomar sob info likhe rakho: tumi ki koro, tomar kaj/business, price, thikana, somoy, important notes — ja ja bot-ke jante hobe..."></textarea>
+                <small>Joto bhalo kore tomar info likhbe, bot toto accurately tomar hoye reply dite parbe.</small>
+              </label>
+
+              <label class="field">
+                <span>Amar Kotha Bolar Dhoron (Speaking Style)</span>
+                <textarea id="inp-speakingStyle" rows="4" placeholder="e.g. Friendly Banglish-e short reply dibe, bondhuder 'bhai' bolbe, senior-der 'apni' bolbe, kotha beshi lomba korbe na..."></textarea>
+              </label>
+
+              <label class="field">
+                <span>Phone Call Kete Gele Auto-Message (Missed Call Reply)</span>
+                <textarea id="inp-missedCallMessage" rows="2" placeholder="Sorry, ekhon call-e kotha bolte parbo na. Ja bolar ache please ekhane message/SMS kore bolo."></textarea>
+                <small>Keu 3 bar-er beshi (4th call) WhatsApp call dile, call kete jawar por ei message-ta pathiye dibe. 3 bar-er age kono SMS pathabe na.</small>
+              </label>
+            </div>
+
+            <div class="card">
+              <h3>Bot &amp; API Settings</h3>
+
+              <label class="field">
+                <span>Gemini API Key (<a href="https://aistudio.google.com/apikey" target="_blank">Free key nao</a>)</span>
+                <input type="password" id="inp-geminiApiKey" placeholder="AIzaSy... (notun key dile replace hobe)" autocomplete="off" />
+                <small id="api-key-status">Checking...</small>
+              </label>
+
+              <label class="field">
+                <span>Reply Delay (Seconds)</span>
+                <input type="number" id="inp-replyDelaySec" min="1" max="60" value="5" />
+                <small>Default: 5 second (keu porpor 2-3 ta sms dile sob eksathe pore ekta reply dibe).</small>
+              </label>
+
+              <label class="field">
+                <span>AI Model</span>
+                <select id="inp-geminiModel">
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest &amp; Free-friendly)</option>
+                  <option value="gemini-4-hydrogen">gemini-4-hydrogen (Smarter &amp; Balanced)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Ignored Numbers (Comma diye alada koro)</span>
+                <input type="text" id="inp-ignoredNumbers" placeholder="e.g. 8801711000000, 8801811000000" />
+                <small>Ei number-gulote bot kokhono auto-reply dibe na. (Group chat emnitei ignored.)</small>
+              </label>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">Save All Updates</button>
+                <span class="save-msg" id="profile-save-msg"></span>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 4: AI SELF-UPGRADE -->
+      <section class="tab-panel" id="tab-upgrade">
+        <header class="page-header">
+          <div>
+            <h2>AI Self-Learning &amp; Self-Upgrade</h2>
+            <p>Tmi WhatsApp-e nije ja kotha bolo, bot seta dekhe nijeke automatic upgrade kore tomar moto hoye uthe</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button class="btn-outline" id="btn-toggle-autoupgrade">Auto-Upgrade: ON</button>
+            <button class="btn-primary" id="btn-upgrade-now">Upgrade Now</button>
+          </div>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">AI Upgrade Level</span>
+            <strong class="stat-value" id="stat-upgrade-count">Lv. 0</strong>
+            <small id="stat-upgrade-last">Ekhono upgrade hoyni</small>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Owner Messages Studied</span>
+            <strong class="stat-value" id="stat-owner-samples">0</strong>
+            <small>Tomar real WhatsApp reply theke shikheche</small>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Next Auto-Upgrade</span>
+            <strong class="stat-value" id="stat-pending-samples">0 / 3</strong>
+            <small>Prottek 3ta real reply por auto-upgrade hoy</small>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="card">
+            <h3>Bot Nije Ja Shikheche (Editable)</h3>
+            <label class="field">
+              <span>Learned Speaking Style (Tomar kotha bolar dhoron)</span>
+              <textarea id="inp-learnedStyle" rows="4" placeholder="Tmi phone theke kotha bolle bot ekhane tomar style note kore nijeke upgrade korbe..."></textarea>
+            </label>
+            <label class="field">
+              <span>Learned Facts &amp; Memory (Notun ja tothyo shikheche)</span>
+              <textarea id="inp-learnedFacts" rows="5" placeholder="Chat theke bot je notun info/update shikhbe seta ekhane thakbe..."></textarea>
+            </label>
+            <div class="form-actions">
+              <button class="btn-primary" id="btn-save-learning" type="button">Save Memory</button>
+              <span class="save-msg" id="learning-save-msg"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Self-Upgrade History</h3>
+            <div id="upgrade-log" class="live-logs">
+              <p class="muted">Ekhono kono self-upgrade record nei. WhatsApp-e kichu kotha bolo ba "Upgrade Now" click koro!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: WHATSAPP ACCOUNTS & API KEY -->
+      <section class="tab-panel" id="tab-accounts">
+        <header class="page-header">
+          <div>
+            <h2>WhatsApp Accounts &amp; API Key</h2>
+            <p>Ekhan thekei Gemini API Key boshao ar WhatsApp Login, Logout, Switch Account koro</p>
+          </div>
+        </header>
+
+        <div class="form-grid">
+          <!-- API Key Card -->
+          <div class="card">
+            <h3>Gemini API Key Setup</h3>
+            <label class="field">
+              <span>Tomar Gemini API Key (<a href="https://aistudio.google.com/apikey" target="_blank">Free key nao</a>)</span>
+              <input type="password" id="inp-acc-apikey" placeholder="AIzaSy... tomar API key ekhane paste koro" autocomplete="off" />
+              <small id="acc-apikey-status">Checking...</small>
+            </label>
+            <div class="form-actions">
+              <button class="btn-primary" id="btn-save-apikey" type="button">Save API Key</button>
+              <button class="btn-outline" id="btn-test-apikey" type="button">Test API Key</button>
+              <span class="save-msg" id="acc-apikey-msg"></span>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;" />
+
+            <h3>Active WhatsApp Login / QR</h3>
+            <div id="acc-qr-area" class="qr-area">
+              <p class="muted">Status check hocche...</p>
+            </div>
+            <div class="form-actions" style="margin-top:12px;">
+              <button class="btn-primary" id="btn-acc-login" type="button">Login / Show QR</button>
+              <button class="btn-outline" id="btn-acc-logout" type="button">Logout Current</button>
+            </div>
+          </div>
+
+          <!-- Switch Account Card -->
+          <div class="card">
+            <h3>Switch WhatsApp Account</h3>
+            <p class="muted" style="margin-bottom:12px;">Ekadhik WhatsApp number save kore rakho — 1 click-e account switch korte parbe!</p>
+
+            <div style="display:flex;gap:8px;margin-bottom:14px;">
+              <input type="text" id="inp-new-acc-label" class="search-input" style="flex:1;min-width:0;" placeholder="Notun account-er nam (e.g. Business, Personal 2)" />
+              <button class="btn-primary" id="btn-add-account" type="button">+ Add Account</button>
+            </div>
+
+            <div id="accounts-list" style="display:flex;flex-direction:column;gap:10px;">
+              <p class="muted">Loading accounts...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
