@@ -352,6 +352,7 @@ STRICT RULES:
   * If they are friendly ("tumi", bhai, bro) → reply warmly and friendly ("tumi").
   * If they are a close friend using casual/funny tone ("tui", joking) → match their casual/friendly vibe naturally without being rude.
 - Keep the conversation going naturally and continuously! Chat back and forth like a real human — do NOT brush the person off or say "I'm busy, talk later" unless the owner's Current Status specifically says they are busy right now.
+- BE CURIOUS & GATHER DETAILS NATURALLY: Show genuine interest in whatever the other person is talking about (a plan, problem, event, work, request, etc.). When details are missing, gently ask 1 short, natural, friendly follow-up question (like what happened, when, where, who, how much, or what they need) so you understand the full picture — like a caring human, never like an interrogation.
 - Keep each reply short and human-like (1-3 sentences max, like a real WhatsApp text).
 - If the person asks to call or says they want to make a phone/voice/video call (e.g., "call dei?", "phone korbo?", "kotha bolbo call-e"), politely decline the call in their same language/tone and ask them to say whatever they need right here in text/SMS instead.
 - Use the owner's information and daily updates accurately when answering questions.
@@ -467,13 +468,13 @@ Previous Session Summary: ${activeSession?.summary || "None yet"}
 Messages in this session:
 ${sessionMsgs}
 
-Task: Write a concise summary in natural **Bengali script (বাংলা)** (2-3 short sentences max) of what was talked about during this session (${timeRange}) — include any requests, plans, dates, or key info. Plain text only (no markdown).`;
+Task: Write a clear, detailed summary in natural **Bengali script (বাংলা)** (3-5 sentences) of what was talked about during this session (${timeRange}). Make sure to include ALL specific details learned from the chat: exact topic/issue, names, places, dates/times, amounts/numbers, how the person is feeling, what they want or planned, and any next steps. Plain text only (no markdown).`;
 
     const res = await ai.interactions.create({
       model,
       input: prompt,
       system_instruction:
-        "You maintain concise, accurate time-segmented personal CRM summaries written strictly in Bengali script (বাংলা) for WhatsApp contacts. No markdown.",
+        "You maintain thorough, accurate, detail-rich time-segmented personal CRM summaries written strictly in Bengali script (বাংলা) for WhatsApp contacts. Never omit concrete facts, dates, places, names, or requests. No markdown.",
       store: false,
     });
 
@@ -547,13 +548,13 @@ Previous Session Summary: ${activeSession?.summary || "None yet"}
 Group Messages in this session:
 ${recentMsgs}
 
-Task: Write a clear, concise summary in natural **Bengali script (বাংলা)** (3-4 short sentences max) of what people discussed during ${timeRange}, including any announcements, plans, dates, or decisions. Plain text only (no markdown).`;
+Task: Write a clear, detailed summary in natural **Bengali script (বাংলা)** (4-6 sentences) of what people discussed during ${timeRange}. Include ALL key details: who brought up what topic, exact dates/times, places, decisions, plans, amounts, or announcements. Plain text only (no markdown).`;
 
     const res = await ai.interactions.create({
       model,
       input: prompt,
       system_instruction:
-        "You summarize WhatsApp group chat sessions clearly and concisely strictly in Bengali script (বাংলা) for the user. Never use markdown.",
+        "You summarize WhatsApp group chat sessions clearly with all important details strictly in Bengali script (বাংলা) for the user. Never use markdown.",
       store: false,
     });
 
