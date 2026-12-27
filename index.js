@@ -1458,6 +1458,68 @@ app.post("/api/test-reply", async (req, res) => {
   }
 });
 
+app.post("/api/reset/learning", (_req, res) => {
+  learning = structuredClone(DEFAULT_LEARNING);
+  saveJson(LEARNING_FILE, learning);
+  pushLog("warn", "AI Self-Upgrade memory reset kora hoyeche (Lv.0).");
+  res.json({ ok: true, learning });
+});
+
+app.post("/api/reset/chats", (_req, res) => {
+  contacts = {};
+  groups = {};
+  conversationMap.clear();
+  missedCallTracker.clear();
+  saveJson(CONTACTS_FILE, contacts);
+  saveJson(GROUPS_FILE, groups);
+  pushLog("warn", "Sob contacts, groups & conversation summaries clear kora hoyeche.");
+  res.json({ ok: true });
+});
+
+app.post("/api/reset/factory", async (_req, res) => {
+  try {
+    const savedApiKey = profile.geminiApiKey || "";
+    if (waSock) {
+      try {
+        await waSock.logout();
+      } catch {}
+      stopCurrentSocket();
+    }
+
+    profile = { ...structuredClone(DEFAULT_PROFILE), geminiApiKey: savedApiKey };
+    contacts = {};
+    groups = {};
+    dailyUpdates = [];
+    customRules = [];
+    personGuides = [];
+    learning = structuredClone(DEFAULT_LEARNING);
+    accountsState = structuredClone(DEFAULT_ACCOUNTS);
+    conversationMap.clear();
+    missedCallTracker.clear();
+
+    fs.rmSync(ACCOUNTS_AUTH_ROOT, { recursive: true, force: true });
+    fs.mkdirSync(ACCOUNTS_AUTH_ROOT, { recursive: true });
+
+    saveJson(PROFILE_FILE, profile);
+    saveJson(CONTACTS_FILE, contacts);
+    saveJson(GROUPS_FILE, groups);
+    saveJson(DAILY_FILE, dailyUpdates);
+    saveJson(RULES_FILE, customRules);
+    saveJson(PERSON_GUIDES_FILE, personGuides);
+    saveJson(LEARNING_FILE, learning);
+    saveJson(ACCOUNTS_FILE, accountsState);
+
+    connectionStatus = "logged_out";
+    latestQrDataUrl = null;
+    connectedPhone = "";
+    pushLog("warn", "Full Factory Reset complete! Notun kore WhatsApp QR scan koro.");
+    setTimeout(startWhatsApp, 800);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post("/api/reset-auth", async (_req, res) => {
   try {
     const activeAcc = getActiveAccount();

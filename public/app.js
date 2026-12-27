@@ -1077,6 +1077,44 @@ document.getElementById("person-guide-form").addEventListener("submit", async (e
   }
 });
 
+// --- Reset Buttons ---
+async function handleResetLearning() {
+  if (!confirm("AI-er shob shikha memory (Self-Upgrade Lv.0) reset korbe?")) return;
+  await fetch("/api/reset/learning", { method: "POST" });
+  loadLearning(true);
+  refreshStatus();
+}
+
+document.getElementById("btn-reset-learning").addEventListener("click", handleResetLearning);
+document.getElementById("btn-reset-learning-top").addEventListener("click", handleResetLearning);
+
+document.getElementById("btn-reset-chats").addEventListener("click", async () => {
+  if (!confirm("Sob contact & group summaries + chat history delete korbe?")) return;
+  await fetch("/api/reset/chats", { method: "POST" });
+  selectedJid = null;
+  selectedGroupJid = null;
+  refreshContacts();
+  refreshGroups();
+  refreshStatus();
+});
+
+document.getElementById("btn-reset-factory").addEventListener("click", async () => {
+  if (!confirm("FULL FACTORY RESET korbe? Sob data, summaries, daily updates, rules, ar WhatsApp login clear hoye jabe (sudhu API key save thakbe).")) return;
+  await fetch("/api/reset/factory", { method: "POST" });
+  selectedJid = null;
+  selectedGroupJid = null;
+  loadProfile();
+  loadDaily();
+  loadRules();
+  loadPersonGuides();
+  loadLearning(true);
+  refreshContacts();
+  refreshGroups();
+  refreshAccounts();
+  refreshStatus();
+  alert("Factory Reset complete! Ekhon Dashboard & QR theke notun kore WhatsApp scan koro.");
+});
+
 // --- Init ---
 loadProfile();
 loadDaily();

@@ -382,9 +382,10 @@
             <h2>AI Self-Learning &amp; Self-Upgrade</h2>
             <p>Tmi WhatsApp-e nije ja kotha bolo, bot seta dekhe nijeke automatic upgrade kore tomar moto hoye uthe</p>
           </div>
-          <div style="display:flex;gap:10px;align-items:center;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <button class="btn-outline" id="btn-toggle-autoupgrade">Auto-Upgrade: ON</button>
             <button class="btn-primary" id="btn-upgrade-now">Upgrade Now</button>
+            <button class="btn-outline" id="btn-reset-learning-top" style="color:var(--danger);border-color:rgba(239,68,68,0.45);">Reset AI Memory</button>
           </div>
         </header>
 
@@ -480,6 +481,16 @@
 
             <div id="accounts-list" style="display:flex;flex-direction:column;gap:10px;">
               <p class="muted">Loading accounts...</p>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;" />
+
+            <h3 style="color:var(--danger);">Reset Options</h3>
+            <p class="muted" style="margin-bottom:12px;">Jekono somoy 1 click-e AI memory, sob chat summary, ba puro software reset korte parbe.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline" id="btn-reset-learning" type="button">Reset AI Memory (Lv.0)</button>
+              <button class="btn-outline" id="btn-reset-chats" type="button" style="color:var(--warn);border-color:rgba(245,158,11,0.45);">Clear All Summaries</button>
+              <button class="btn-outline" id="btn-reset-factory" type="button" style="color:var(--danger);border-color:rgba(239,68,68,0.5);">Full Factory Reset</button>
             </div>
           </div>
         </div>
