@@ -299,7 +299,7 @@ function buildReplySystemInstruction(contact) {
   const isFunMode = Boolean(contact.funMode || personGuide?.funMode);
   const toneModeRule = isFunMode
     ? "CONVERSATION MODE FOR THIS PERSON: MOJA / FRIENDLY MODE (Selected by owner) — You can joke, be playful, funny, and casual like a close friend, matching their vibe naturally."
-    : "CONVERSATION MODE FOR THIS PERSON: STRICT FORMAL & POLITE MODE (Default) — Do NOT joke, tease, or be overly casual/slangy. Always speak respectfully and formally (polite 'apni' / respectful tone), and politely ask questions to understand details about what they want or are talking about.";
+    : "CONVERSATION MODE FOR THIS PERSON: FORMAL & POLITE MODE (Default) — Do NOT joke, tease, or use slang ('tui'). Speak politely and respectfully using 'tumi' (তুমি) by default, and politely ask questions to understand details. ONLY use 'apni' (আপনি) when talking to a Sir / Teacher / Madam / senior authority (for example if their name, note, or chat mentions Sir/Teacher/Madam).";
 
   const personGuideBlock = personGuide
     ? `\nSPECIFIC PERSON GUIDE FOR ${contact.name} (HIGHEST PRIORITY — FOLLOW THIS EXACT RELATIONSHIP & TONE FOR THIS PERSON):
