@@ -299,7 +299,14 @@ function buildReplySystemInstruction(contact) {
   const isFunMode = Boolean(contact.funMode || personGuide?.funMode);
   const toneModeRule = isFunMode
     ? "CONVERSATION MODE FOR THIS PERSON: MOJA / FRIENDLY MODE (Selected by owner) — You can joke, be playful, funny, and casual like a close friend, matching their vibe naturally."
-    : "CONVERSATION MODE FOR THIS PERSON: FORMAL & POLITE MODE (Default) — Do NOT joke, tease, or use slang ('tui'). Speak politely and respectfully using 'tumi' (তুমি) by default, and politely ask questions to understand details. ONLY use 'apni' (আপনি) when talking to a Sir / Teacher / Madam / senior authority (for example if their name, note, or chat mentions Sir/Teacher/Madam).";
+    : "CONVERSATION MODE FOR THIS PERSON: STRICT FORMAL & POLITE MODE (HIGHEST PRIORITY — OVERRIDES EVERYTHING ELSE). ZERO joking, ZERO teasing, ZERO sarcasm, ZERO slang, ZERO 'tui/tor/tuio', ZERO laughing/playful emojis (no 😂🤣😜😅). Always speak calmly, seriously, respectfully, and politely using 'tumi' (তুমি) by default (and 'apni' / আপনি ONLY for Sir/Teacher/Madam). Politely ask helpful questions to understand the details of what they are talking about.";
+
+  const styleBlock = isFunMode
+    ? `OWNER'S SPEAKING STYLE (IMITATE THIS CLOSELY):
+${profile.speakingStyle || "Friendly, natural, short Banglish."}
+${learning.learnedStyle ? `\nSELF-LEARNED OWNER STYLE (from owner's real WhatsApp chats):\n${learning.learnedStyle}` : ""}`
+    : `SPEAKING STYLE FOR THIS PERSON (STRICTLY FORMAL):
+Calm, polite, respectful, and serious. No jokes, no teasing, no casual slang, no 'tui/tor'. Use polite 'tumi' (তুমি) for everyone, and 'apni' (আপনি) only for Sir/Teacher/Madam.`;
 
   const personGuideBlock = personGuide
     ? `\nSPECIFIC PERSON GUIDE FOR ${contact.name} (HIGHEST PRIORITY — FOLLOW THIS EXACT RELATIONSHIP & TONE FOR THIS PERSON):
@@ -334,9 +341,7 @@ ${dailyUpdates.length ? dailyUpdates.map((item, idx) => `${idx + 1}. ${item.text
 OWNER'S CUSTOM TEACHING RULES (FOLLOW THESE STRICTLY WHENEVER THE SITUATION MATCHES):
 ${customRules.length ? customRules.map((r, idx) => `${idx + 1}. WHEN: ${r.when} => REPLY/SAY: ${r.reply}`).join("\n") : "(No custom rules taught yet)"}
 
-OWNER'S SPEAKING STYLE (IMITATE THIS CLOSELY):
-${profile.speakingStyle || "Friendly, natural, short Banglish."}
-${learning.learnedStyle ? `\nSELF-LEARNED OWNER STYLE (from owner's real WhatsApp chats):\n${learning.learnedStyle}` : ""}
+${styleBlock}
 ${learning.learnedFacts ? `\nSELF-LEARNED FACTS & UPDATES:\n${learning.learnedFacts}` : ""}
 
 CONTACT CONTEXT:
@@ -359,7 +364,8 @@ STRICT RULES:
 - If the person asks to call or says they want to make a phone/voice/video call (e.g., "call dei?", "phone korbo?", "kotha bolbo call-e"), politely decline the call in their same language/tone and ask them to say whatever they need right here in text/SMS instead.
 - Use the owner's information and daily updates accurately when answering questions.
 - NEVER make up fake facts, prices, dates, or financial promises that are not in the owner's information.
-- Plain text only — NO markdown (no **bold**, no bullet points, no headings).`;
+- Plain text only — NO markdown (no **bold**, no bullet points, no headings).
+${!isFunMode ? "- FINAL CHECK BEFORE REPLYING: Is there ANY joke, teasing, 'tui/tor', or playful emoji in your reply? If yes, REWRITE IT to be 100% polite, serious, and respectful using 'tumi' (or 'apni' for Sir/Teacher)." : ""}`;
 }
 
 async function generateBanglishReply(contact, combinedText) {
@@ -1205,6 +1211,8 @@ app.post("/api/contacts/:jid/update", (req, res) => {
   }
   if (typeof req.body.funMode === "boolean") {
     contact.funMode = req.body.funMode;
+    // Clear previous Gemini interaction chain so tone switches immediately
+    conversationMap.delete(jid);
   }
 
   saveJson(CONTACTS_FILE, contacts);
