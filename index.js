@@ -296,6 +296,11 @@ Task: Analyze this exported WhatsApp conversation carefully and write a concise,
 function buildReplySystemInstruction(contact) {
   const ownerName = profile.ownerName ? profile.ownerName : "the user";
   const personGuide = findPersonGuide(contact);
+  const isFunMode = Boolean(contact.funMode || personGuide?.funMode);
+  const toneModeRule = isFunMode
+    ? "CONVERSATION MODE FOR THIS PERSON: MOJA / FRIENDLY MODE (Selected by owner) — You can joke, be playful, funny, and casual like a close friend, matching their vibe naturally."
+    : "CONVERSATION MODE FOR THIS PERSON: STRICT FORMAL & POLITE MODE (Default) — Do NOT joke, tease, or be overly casual/slangy. Always speak respectfully and formally (polite 'apni' / respectful tone), and politely ask questions to understand details about what they want or are talking about.";
+
   const personGuideBlock = personGuide
     ? `\nSPECIFIC PERSON GUIDE FOR ${contact.name} (HIGHEST PRIORITY — FOLLOW THIS EXACT RELATIONSHIP & TONE FOR THIS PERSON):
 - Person: ${personGuide.personName}
@@ -347,10 +352,7 @@ STRICT RULES:
   * If they write in **Bangla script (বাংলা)** → reply in natural **Bangla script (বাংলা)**.
   * If they write in **English** → reply in natural **English**.
   * If they write in **Banglish** (Bengali in English letters) → reply in natural **Banglish**.
-- MATCH THE OTHER PERSON'S TONE & RESPECT LEVEL AUTOMATICALLY:
-  * If they are formal/respectful ("apni", sir, polite) → reply respectfully ("apni"/polite).
-  * If they are friendly ("tumi", bhai, bro) → reply warmly and friendly ("tumi").
-  * If they are a close friend using casual/funny tone ("tui", joking) → match their casual/friendly vibe naturally without being rude.
+- ${toneModeRule}
 - Keep the conversation going naturally and continuously! Chat back and forth like a real human — do NOT brush the person off or say "I'm busy, talk later" unless the owner's Current Status specifically says they are busy right now.
 - BE CURIOUS & GATHER DETAILS NATURALLY: Show genuine interest in whatever the other person is talking about (a plan, problem, event, work, request, etc.). When details are missing, gently ask 1 short, natural, friendly follow-up question (like what happened, when, where, who, how much, or what they need) so you understand the full picture — like a caring human, never like an interrogation.
 - Keep each reply short and human-like (1-3 sentences max, like a real WhatsApp text).
@@ -693,6 +695,7 @@ function getOrCreateContact(jid, pushName) {
       summary: "",
       manualNote: "",
       muted: false,
+      funMode: false,
       lastActive: new Date().toISOString(),
       messageCount: 0,
       messages: [],
@@ -1200,6 +1203,9 @@ app.post("/api/contacts/:jid/update", (req, res) => {
   if (typeof req.body.muted === "boolean") {
     contact.muted = req.body.muted;
   }
+  if (typeof req.body.funMode === "boolean") {
+    contact.funMode = req.body.funMode;
+  }
 
   saveJson(CONTACTS_FILE, contacts);
   res.json({ ok: true, contact });
@@ -1263,6 +1269,7 @@ app.post("/api/person-guides", async (req, res) => {
   const relationAndStyle = String(req.body?.relationAndStyle || "").trim();
   const chatText = String(req.body?.chatText || "").trim();
   const importedFileName = String(req.body?.importedFileName || "").trim();
+  const funMode = Boolean(req.body?.funMode);
 
   if (!personName) {
     return res.status(400).json({ error: "Manush-tar nam likhte hobe!" });
@@ -1291,6 +1298,7 @@ app.post("/api/person-guides", async (req, res) => {
   if (existing) {
     if (phone) existing.phone = phone;
     if (relationAndStyle) existing.relationAndStyle = relationAndStyle;
+    existing.funMode = funMode;
     if (aiLearnedStyleFromChat) {
       existing.aiLearnedStyleFromChat = aiLearnedStyleFromChat;
       existing.importedFileName = importedFileName || "Pasted Chat";
@@ -1307,6 +1315,7 @@ app.post("/api/person-guides", async (req, res) => {
     personName,
     phone,
     relationAndStyle,
+    funMode,
     aiLearnedStyleFromChat,
     importedFileName: chatText ? importedFileName || "Pasted Chat" : "",
     importedLineCount,

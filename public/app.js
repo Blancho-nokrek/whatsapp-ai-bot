@@ -126,7 +126,7 @@ function renderContactList() {
       (c) => `
       <div class="contact-row ${c.jid === selectedJid ? "selected" : ""}" data-jid="${esc(c.jid)}">
         <div class="contact-row-top">
-          <span class="contact-name">${esc(c.name)} ${c.muted ? "🔇" : ""}</span>
+          <span class="contact-name">${esc(c.name)} ${c.funMode ? "😄" : ""} ${c.muted ? "🔇" : ""}</span>
           <span class="contact-phone">${esc(c.phone)}</span>
         </div>
         <div class="contact-preview">${esc(c.summary || (c.messages?.at(-1)?.text ?? "No summary yet"))}</div>
@@ -210,6 +210,9 @@ function renderContactDetail(c, forceResetInputs) {
         <span class="muted">+${esc(c.phone)} • ${c.messageCount || 0} messages</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="${c.funMode ? "btn-primary" : "btn-outline"}" id="btn-funmode-contact" style="padding:7px 12px;font-size:12px;">
+          ${c.funMode ? "Moja Mode: ON 😄" : "Mode: Formal (Click for Moja)"}
+        </button>
         <button class="btn-outline" id="btn-mute-contact">
           ${c.muted ? "Unmute Auto-Reply" : "Mute Auto-Reply"}
         </button>
@@ -260,6 +263,17 @@ function renderContactDetail(c, forceResetInputs) {
     detailEl.innerHTML = `<div class="empty-detail"><h3>Contact deleted</h3><p class="muted">Bam pasher list theke onno contact select koro.</p></div>`;
     refreshContacts();
     refreshStatus();
+  });
+
+  document.getElementById("btn-funmode-contact").addEventListener("click", async () => {
+    await fetch(`/api/contacts/${encodeURIComponent(c.jid)}/update`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ funMode: !c.funMode }),
+    });
+    await refreshContacts();
+    const updated = allContacts.find((x) => x.jid === c.jid);
+    if (updated) renderContactDetail(updated, true);
   });
 
   document.getElementById("btn-mute-contact").addEventListener("click", async () => {
@@ -974,7 +988,7 @@ function renderPersonGuides() {
       (g) => `
       <div class="session-card">
         <div class="session-meta">
-          <span>${esc(g.personName)} ${g.phone ? `(+${esc(g.phone)})` : ""}</span>
+          <span>${esc(g.personName)} ${g.phone ? `(+${esc(g.phone)})` : ""} ${g.funMode ? "😄 Moja Mode" : "• Formal"}</span>
           <div style="display:flex;align-items:center;gap:8px;">
             ${g.importedFileName ? `<span class="badge">${esc(g.importedFileName)} (${g.importedLineCount || 0} lines)</span>` : ""}
             <button class="btn-outline" style="padding:4px 9px;font-size:11px;color:var(--danger);" data-pg-del="${esc(g.id)}">Delete</button>
@@ -1008,6 +1022,7 @@ document.getElementById("person-guide-form").addEventListener("submit", async (e
   const personName = nameInp.value.trim();
   const phone = phoneInp.value.trim();
   const relationAndStyle = styleInp.value.trim();
+  const funMode = Boolean(document.getElementById("inp-pg-funmode")?.checked);
   const chatText = uploadedChatText || chatInp.value.trim();
 
   if (!personName) {
@@ -1030,6 +1045,7 @@ document.getElementById("person-guide-form").addEventListener("submit", async (e
         personName,
         phone,
         relationAndStyle,
+        funMode,
         chatText,
         importedFileName: uploadedChatFileName,
       }),
