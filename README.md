@@ -63,7 +63,7 @@ whatsapp-ai-bot/
      ```
 2. **Download / Clone this project:**
    ```powershell
-   git clone <YOUR_REPO_URL>
+   git clone https://github.com/Blancho-nokrek/whatsapp-ai-bot.git
    cd whatsapp-ai-bot
    ```
    *(Or click **Code → Download ZIP** on GitHub and extract it to your Desktop.)*
@@ -88,7 +88,7 @@ whatsapp-ai-bot/
    ```
 3. **Clone & Run:**
    ```bash
-   git clone <YOUR_REPO_URL>
+   git clone https://github.com/Blancho-nokrek/whatsapp-ai-bot.git
    cd whatsapp-ai-bot
    chmod +x Android-Termux/start-android-termux.sh
    bash Android-Termux/start-android-termux.sh
@@ -112,7 +112,7 @@ whatsapp-ai-bot/
    - Arch: `sudo pacman -S --noconfirm git nodejs npm`
 2. **Clone & Run:**
    ```bash
-   git clone <YOUR_REPO_URL>
+   git clone https://github.com/Blancho-nokrek/whatsapp-ai-bot.git
    cd whatsapp-ai-bot
    chmod +x Linux/start-linux.sh
    ./Linux/start-linux.sh
@@ -127,7 +127,7 @@ whatsapp-ai-bot/
 1. **Install Node.js LTS** from [https://nodejs.org/](https://nodejs.org/) (or `brew install node`).
 2. **Clone & Run:**
    ```bash
-   git clone <YOUR_REPO_URL>
+   git clone https://github.com/Blancho-nokrek/whatsapp-ai-bot.git
    cd whatsapp-ai-bot
    chmod +x Mac/start-mac.command
    ./Mac/start-mac.command
@@ -140,7 +140,7 @@ whatsapp-ai-bot/
 ### 5. Docker (24/7 Cloud / Server) — Step-by-Step
 
 ```bash
-git clone <YOUR_REPO_URL>
+git clone https://github.com/Blancho-nokrek/whatsapp-ai-bot.git
 cd whatsapp-ai-bot
 docker build -f Docker/Dockerfile -t whatsapp-ai-bot .
 docker run -d --name whatsapp-ai-bot --restart unless-stopped \
