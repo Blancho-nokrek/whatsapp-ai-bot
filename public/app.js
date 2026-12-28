@@ -1115,9 +1115,112 @@ document.getElementById("btn-reset-factory").addEventListener("click", async () 
   alert("Factory Reset complete! Ekhon Dashboard & QR theke notun kore WhatsApp scan koro.");
 });
 
+// --- Brain & Instructions (Direct Memory Box) ---
+let brainData = { memoryPoints: [], history: [] };
+
+async function loadBrainMemory() {
+  try {
+    const res = await fetch("/api/brain-memory");
+    if (!res.ok) return;
+    brainData = await res.json();
+    renderBrainMemory();
+  } catch {}
+}
+
+function renderBrainMemory() {
+  const pts = brainData.memoryPoints || [];
+  document.getElementById("nav-brain-count").textContent = pts.length;
+  document.getElementById("brain-total-label").textContent = pts.length;
+  const listEl = document.getElementById("brain-memory-list");
+
+  if (!pts.length) {
+    listEl.innerHTML = `<p class="muted">Ekhono kono instruction dewa hoyni. Uporer box-e likhe "Update Memory" click koro!</p>`;
+    return;
+  }
+
+  listEl.innerHTML = pts
+    .map(
+      (m, idx) => `
+      <div class="contact-row" style="cursor:default;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:flex-start;gap:12px;flex:1;">
+          <span class="badge" style="background:rgba(37,211,102,0.18);color:var(--accent);font-weight:700;font-size:13px;padding:4px 10px;">${idx + 1}</span>
+          <div style="font-size:14px;line-height:1.45;">${esc(m.text)}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="btn-outline" style="padding:5px 10px;font-size:12px;" data-brain-edit="${esc(m.id)}">Edit</button>
+          <button class="btn-outline" style="padding:5px 10px;font-size:12px;color:var(--danger);" data-brain-del="${esc(m.id)}">Delete</button>
+        </div>
+      </div>`
+    )
+    .join("");
+
+  listEl.querySelectorAll("[data-brain-edit]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.brainEdit;
+      const cur = pts.find((m) => m.id === id);
+      const next = prompt("Memory instruction edit koro:", cur?.text || "");
+      if (next === null || !next.trim()) return;
+      await fetch(`/api/brain-memory/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: next.trim() }),
+      });
+      loadBrainMemory();
+    });
+  });
+
+  listEl.querySelectorAll("[data-brain-del]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await fetch(`/api/brain-memory/${encodeURIComponent(btn.dataset.brainDel)}`, { method: "DELETE" });
+      loadBrainMemory();
+    });
+  });
+}
+
+document.getElementById("brain-add-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const inp = document.getElementById("inp-brain-instruction");
+  const msg = document.getElementById("brain-save-msg");
+  const btn = document.getElementById("btn-save-brain");
+  const instruction = inp.value.trim();
+  if (!instruction) {
+    msg.textContent = "Box-e kichu likho age!";
+    return;
+  }
+  btn.disabled = true;
+  msg.textContent = "Bot bujhe memory-te update korche...";
+  try {
+    const res = await fetch("/api/brain-memory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ instruction }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      inp.value = "";
+      msg.textContent = `Memory updated! (${(data.added || []).length} point saved)`;
+      setTimeout(() => (msg.textContent = ""), 3500);
+      loadBrainMemory();
+    } else {
+      msg.textContent = data.error || "Update hoyni.";
+    }
+  } catch {
+    msg.textContent = "Server-er sathe connect hoyni.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("btn-clear-brain").addEventListener("click", async () => {
+  if (!confirm("Brain Memory sob clear korbe?")) return;
+  await fetch("/api/brain-memory/clear", { method: "POST" });
+  loadBrainMemory();
+});
+
 // --- Init ---
 loadProfile();
 loadDaily();
+loadBrainMemory();
 loadRules();
 loadPersonGuides();
 loadLearning(true);

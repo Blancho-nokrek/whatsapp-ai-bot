@@ -34,6 +34,10 @@
           <span>Daily Updates</span>
           <span class="badge" id="nav-daily-count">0</span>
         </button>
+        <button class="nav-btn" data-tab="brain">
+          <span>Brain &amp; Instructions</span>
+          <span class="badge" id="nav-brain-count">0</span>
+        </button>
         <button class="nav-btn" data-tab="teach">
           <span>Teach Bot</span>
           <span class="badge" id="nav-rules-count">0</span>
@@ -201,6 +205,38 @@
           <h3>Ajker List (<span id="daily-total-label">0</span>)</h3>
           <div id="daily-list" style="display:flex;flex-direction:column;gap:10px;">
             <p class="muted">Ekhono kono daily update add kora hoyni. Uporer box-e likhe "+ Add Update" click koro!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: BRAIN & INSTRUCTIONS (EXPLAIN TO BOT -> UPDATES MEMORY) -->
+      <section class="tab-panel" id="tab-brain">
+        <header class="page-header">
+          <div>
+            <h2>Brain &amp; Instructions (Bot-ke Bujhao)</h2>
+            <p>Ei box-e bot-ke ja bujhiye dibe ba instruction dibe, bot seta bujhe nijer permanent memory-te update kore nibe!</p>
+          </div>
+          <button class="btn-outline" id="btn-clear-brain" type="button" style="color:var(--danger);border-color:rgba(239,68,68,0.45);">Clear Memory</button>
+        </header>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Bot-ke Instruction / Kotha Bujhiye Dao</h3>
+          <form id="brain-add-form">
+            <label class="field">
+              <span>Nijer bhashay ja mon chay bujhiye likho (Bangla / Banglish / English)</span>
+              <textarea id="inp-brain-instruction" rows="4" placeholder="e.g. Ami kal sokale Dhaka jabo, keu jiggesh korle bolo dupure pouchabo. Ar ami kokhono lomba kotha boli na, sudhu 1 line-e short uttor dibe..."></textarea>
+            </label>
+            <div class="form-actions">
+              <button class="btn-primary" id="btn-save-brain" type="submit">Update Memory</button>
+              <span class="save-msg" id="brain-save-msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Active Brain Memory (<span id="brain-total-label">0</span>)</h3>
+          <div id="brain-memory-list" style="display:flex;flex-direction:column;gap:10px;">
+            <p class="muted">Ekhono kono instruction dewa hoyni. Uporer box-e likhe "Update Memory" click koro!</p>
           </div>
         </div>
       </section>

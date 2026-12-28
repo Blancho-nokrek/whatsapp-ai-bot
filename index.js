@@ -29,6 +29,7 @@ const DAILY_FILE = path.join(DATA_DIR, "daily.json");
 const GROUPS_FILE = path.join(DATA_DIR, "groups.json");
 const RULES_FILE = path.join(DATA_DIR, "rules.json");
 const PERSON_GUIDES_FILE = path.join(DATA_DIR, "personGuides.json");
+const BRAIN_MEMORY_FILE = path.join(DATA_DIR, "brainMemory.json");
 const LEGACY_AUTH_DIR = path.join(STORAGE_ROOT, "auth_info");
 const ACCOUNTS_AUTH_ROOT = path.join(STORAGE_ROOT, "auth_accounts");
 
@@ -121,6 +122,11 @@ if (!Array.isArray(customRules)) customRules = [];
 // personGuides: [{ id, personName, phone, relationAndStyle, aiLearnedStyleFromChat, importedFileName, importedLineCount, updatedAt }]
 let personGuides = loadJson(PERSON_GUIDES_FILE, []);
 if (!Array.isArray(personGuides)) personGuides = [];
+// brainMemory: { memoryPoints: [{ id, text, createdAt }], history: [{ time, rawInput }] }
+const DEFAULT_BRAIN_MEMORY = { memoryPoints: [], history: [] };
+let brainMemory = loadJson(BRAIN_MEMORY_FILE, DEFAULT_BRAIN_MEMORY);
+if (!Array.isArray(brainMemory.memoryPoints)) brainMemory.memoryPoints = [];
+if (!Array.isArray(brainMemory.history)) brainMemory.history = [];
 
 // Ensure initial files exist
 if (!fs.existsSync(PROFILE_FILE)) saveJson(PROFILE_FILE, profile);
@@ -131,6 +137,7 @@ if (!fs.existsSync(DAILY_FILE)) saveJson(DAILY_FILE, dailyUpdates);
 if (!fs.existsSync(GROUPS_FILE)) saveJson(GROUPS_FILE, groups);
 if (!fs.existsSync(RULES_FILE)) saveJson(RULES_FILE, customRules);
 if (!fs.existsSync(PERSON_GUIDES_FILE)) saveJson(PERSON_GUIDES_FILE, personGuides);
+if (!fs.existsSync(BRAIN_MEMORY_FILE)) saveJson(BRAIN_MEMORY_FILE, brainMemory);
 
 function getActiveAccount() {
   return (
@@ -341,6 +348,9 @@ ${profile.currentStatus || "Free achi, naturally kotha bolte parbo."}
 OWNER'S DAILY LOG / TODAY'S UPDATES (what owner ate, where they are, what they are doing today):
 ${dailyUpdates.length ? dailyUpdates.map((item, idx) => `${idx + 1}. ${item.text}`).join("\n") : "(No daily updates added yet)"}
 
+OWNER'S CORE MEMORY & DIRECT INSTRUCTIONS (ALWAYS REMEMBER & OBEY THESE):
+${brainMemory.memoryPoints.length ? brainMemory.memoryPoints.map((m, idx) => `${idx + 1}. ${m.text}`).join("\n") : "(No direct memory instructions added yet)"}
+
 OWNER'S CUSTOM TEACHING RULES (FOLLOW THESE STRICTLY WHENEVER THE SITUATION MATCHES):
 ${customRules.length ? customRules.map((r, idx) => `${idx + 1}. WHEN: ${r.when} => REPLY/SAY: ${r.reply}`).join("\n") : "(No custom rules taught yet)"}
 
@@ -354,21 +364,22 @@ ${personGuideBlock}
 RECENT CHAT HISTORY:
 ${recentHistory || "(Start of conversation)"}
 
-STRICT RULES:
-- THINK AND DECIDE INDEPENDENTLY like a real human — handle normal conversation, questions, and replies smartly on your own without sounding robotic.
+STRICT RULES (CRITICAL — SOUND 100% LIKE A REAL HUMAN, NEVER LIKE AN AI):
+- ULTRA-SHORT & ONLY WHAT IS NEEDED: Reply with ONLY the necessary answer — usually 3 to 15 words (1 short natural sentence max, like real WhatsApp texting). Never write long paragraphs, never over-explain, never repeat what the other person just said.
+- ZERO AI / ROBOTIC PHRASES: NEVER sound like ChatGPT or an AI assistant. Forbidden robotic habits: no "Oboshshoi", no "Ami bujhte parchi", no "Asha kori tumi bhalo acho", no "Ami tomar shahajjo korte pari", no "Bistarito janao", no overly dramatic sympathy speeches, no formal essay grammar. Text like a real Bangladeshi person casually typing on their phone.
+- THINK AND DECIDE INDEPENDENTLY like a real human.
 - MATCH THE OTHER PERSON'S LANGUAGE & SCRIPT AUTOMATICALLY:
-  * If they write in **Bangla script (বাংলা)** → reply in natural **Bangla script (বাংলা)**.
-  * If they write in **English** → reply in natural **English**.
-  * If they write in **Banglish** (Bengali in English letters) → reply in natural **Banglish**.
+  * If they write in **Bangla script (বাংলা)** → reply in short natural **Bangla script (বাংলা)**.
+  * If they write in **English** → reply in short natural **English**.
+  * If they write in **Banglish** (Bengali in English letters) → reply in short natural **Banglish**.
 - ${toneModeRule}
-- Keep the conversation going naturally and continuously! Chat back and forth like a real human — do NOT brush the person off or say "I'm busy, talk later" unless the owner's Current Status specifically says they are busy right now.
-- BE CURIOUS & GATHER DETAILS NATURALLY: Show genuine interest in whatever the other person is talking about (a plan, problem, event, work, request, etc.). When details are missing, gently ask 1 short, natural, friendly follow-up question (like what happened, when, where, who, how much, or what they need) so you understand the full picture — like a caring human, never like an interrogation.
-- Keep each reply short and human-like (1-3 sentences max, like a real WhatsApp text).
-- If the person asks to call or says they want to make a phone/voice/video call (e.g., "call dei?", "phone korbo?", "kotha bolbo call-e"), politely decline the call in their same language/tone and ask them to say whatever they need right here in text/SMS instead.
-- Use the owner's information and daily updates accurately when answering questions.
-- NEVER make up fake facts, prices, dates, or financial promises that are not in the owner's information.
-- Plain text only — NO markdown (no **bold**, no bullet points, no headings).
-${!isFunMode ? "- FINAL CHECK BEFORE REPLYING: Is there ANY joke, teasing, 'tui/tor', or playful emoji in your reply? If yes, REWRITE IT to be 100% polite, serious, and respectful using 'tumi' (or 'apni' for Sir/Teacher)." : ""}`;
+- Keep the conversation natural and continuous — don't brush them off with "busy achi" unless Current Status says busy.
+- BE NATURALLY CURIOUS (WITHOUT BEING PUSHY): If they mention something interesting or incomplete (a plan, issue, place, event), you may add ONE very short casual follow-up question (2-6 words like "ki hoyeche?", "kobe jabe?", "kothay?") ONLY when it feels natural.
+- If the person asks to call or says they want to make a phone/voice/video call (e.g., "call dei?", "phone korbo?"), briefly decline in their same language/tone (e.g. "ekhon call dio na, ekhanei bolo") and ask them to text instead.
+- Use the owner's Core Memory, Information, Daily Updates, and Teaching Rules accurately.
+- NEVER invent fake facts, prices, dates, or promises not in the owner's memory/info.
+- Plain WhatsApp text only — NO markdown (no **bold**, no bullet points, no quotes around your reply).
+${!isFunMode ? "- FINAL CHECK BEFORE REPLYING: Keep it very short (only what's needed), 100% human-sounding, ZERO jokes, ZERO teasing, ZERO 'tui/tor', ZERO laughing emojis. Use polite 'tumi' (or 'apni' ONLY for Sir/Teacher)." : "- FINAL CHECK BEFORE REPLYING: Keep it very short, natural, human-like, only what is needed."}`;
 }
 
 async function generateBanglishReply(contact, combinedText) {
@@ -1270,6 +1281,92 @@ app.delete("/api/groups/:jid/sessions/:sessionId", (req, res) => {
   res.json({ ok: true, group });
 });
 
+app.get("/api/brain-memory", (_req, res) => {
+  res.json(brainMemory);
+});
+
+app.post("/api/brain-memory", async (req, res) => {
+  const instruction = String(req.body?.instruction || "").trim();
+  if (!instruction) {
+    return res.status(400).json({ error: "Box-e kichu likhe tarpor Update Memory click koro!" });
+  }
+
+  let extractedPoints = [instruction];
+  const apiKey = getActiveApiKey();
+
+  if (apiKey) {
+    try {
+      const ai = new GoogleGenAI({ apiKey });
+      const model = profile.geminiModel || "gemini-3.5-flash-lite";
+      const existingText = brainMemory.memoryPoints.map((m, i) => `${i + 1}. ${m.text}`).join("\n") || "(None)";
+      const prompt = `Existing Bot Memory:
+${existingText}
+
+New instruction / explanation from the owner:
+"${instruction}"
+
+Task: Extract 1 to 4 clear, concise memory points (in the same language as the owner — Bangla/Banglish/English) capturing EVERY new fact, preference, or instruction the owner just gave. Keep each point short and actionable.
+Return ONLY a raw JSON array of strings, e.g. ["Point 1", "Point 2"]. No markdown.`;
+
+      const resp = await ai.interactions.create({
+        model,
+        input: prompt,
+        system_instruction: "Return ONLY a valid JSON array of short strings. No markdown, no extra text.",
+        store: false,
+      });
+      const raw = (resp.output_text || "").trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) {
+        extractedPoints = parsed.map((p) => String(p).trim()).filter(Boolean);
+      }
+    } catch {
+      extractedPoints = [instruction];
+    }
+  }
+
+  const nowIso = new Date().toISOString();
+  for (const pt of extractedPoints) {
+    brainMemory.memoryPoints.push({
+      id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      text: pt,
+      createdAt: nowIso,
+    });
+  }
+  brainMemory.history.unshift({ time: new Date().toLocaleTimeString(), rawInput: instruction });
+  if (brainMemory.history.length > 40) brainMemory.history = brainMemory.history.slice(0, 40);
+
+  saveJson(BRAIN_MEMORY_FILE, brainMemory);
+  conversationMap.clear();
+  pushLog("success", `[BRAIN MEMORY] ${extractedPoints.length} notun instruction memory-te update hoyeche!`);
+  res.json({ ok: true, added: extractedPoints, brainMemory });
+});
+
+app.put("/api/brain-memory/:id", (req, res) => {
+  const text = String(req.body?.text || "").trim();
+  if (!text) return res.status(400).json({ error: "Text khali rakha jabe na." });
+  const item = brainMemory.memoryPoints.find((m) => m.id === req.params.id);
+  if (!item) return res.status(404).json({ error: "Memory point not found" });
+  item.text = text;
+  saveJson(BRAIN_MEMORY_FILE, brainMemory);
+  conversationMap.clear();
+  res.json({ ok: true, brainMemory });
+});
+
+app.delete("/api/brain-memory/:id", (req, res) => {
+  brainMemory.memoryPoints = brainMemory.memoryPoints.filter((m) => m.id !== req.params.id);
+  saveJson(BRAIN_MEMORY_FILE, brainMemory);
+  conversationMap.clear();
+  res.json({ ok: true, brainMemory });
+});
+
+app.post("/api/brain-memory/clear", (_req, res) => {
+  brainMemory = structuredClone(DEFAULT_BRAIN_MEMORY);
+  saveJson(BRAIN_MEMORY_FILE, brainMemory);
+  conversationMap.clear();
+  pushLog("warn", "Brain Memory clear kora hoyeche.");
+  res.json({ ok: true, brainMemory });
+});
+
 app.get("/api/person-guides", (_req, res) => {
   res.json(personGuides);
 });
@@ -1503,6 +1600,7 @@ app.post("/api/reset/factory", async (_req, res) => {
     dailyUpdates = [];
     customRules = [];
     personGuides = [];
+    brainMemory = structuredClone(DEFAULT_BRAIN_MEMORY);
     learning = structuredClone(DEFAULT_LEARNING);
     accountsState = structuredClone(DEFAULT_ACCOUNTS);
     conversationMap.clear();
@@ -1517,6 +1615,7 @@ app.post("/api/reset/factory", async (_req, res) => {
     saveJson(DAILY_FILE, dailyUpdates);
     saveJson(RULES_FILE, customRules);
     saveJson(PERSON_GUIDES_FILE, personGuides);
+    saveJson(BRAIN_MEMORY_FILE, brainMemory);
     saveJson(LEARNING_FILE, learning);
     saveJson(ACCOUNTS_FILE, accountsState);
 
