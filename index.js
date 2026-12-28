@@ -303,9 +303,38 @@ Task: Analyze this exported WhatsApp conversation carefully and write a concise,
   return (res.output_text || "").trim();
 }
 
-function buildReplySystemInstruction(contact) {
+function detectMessageLanguage(text) {
+  const clean = String(text || "").trim();
+  // 1. Contains Bengali Unicode script (বাংলা) -> reply strictly in বাংলা
+  if (/[\u0980-\u09FF]/.test(clean)) {
+    return {
+      code: "bangla",
+      rule: "MANDATORY LANGUAGE FOR THIS REPLY: Pure Bengali script (বাংলা) ONLY! The person wrote in বাংলা, so you MUST reply strictly in natural বাংলা script (NEVER Banglish, NEVER English).",
+    };
+  }
+
+  // 2. Check common Banglish markers vs English
+  const banglishPattern =
+    /\b(ami|tmi|tumi|apni|tui|tor|tomar|apnar|ki|kemon|kothay|kothai|korcho|korso|korsi|achi|asi|ache|ase|nai|nei|na|ha|hya|ji|bhai|vai|dost|bondhu|bolo|bol|bhalo|valo|khabo|kheyechi|barite|bashay|ekhon|akhon|pore|kal|ajke|taka|kaje|kaj|ghum|call|sms|koro|korbo|jabo|asbo|hobe|hoyeche|hoise|keno|kobe|kar|sathe|amar|amake|tomake|kintu|ar|tobe|thik|accha|atcha|oi|re|naa|haa)\b/i;
+
+  if (banglishPattern.test(clean)) {
+    return {
+      code: "banglish",
+      rule: "MANDATORY LANGUAGE FOR THIS REPLY: Natural Banglish (Bengali written in English/Latin letters) ONLY! The person wrote in Banglish, so you MUST reply strictly in natural Banglish (NEVER Bengali Unicode script, NEVER pure English).",
+    };
+  }
+
+  // 3. Otherwise pure English (or let model mirror if ambiguous)
+  return {
+    code: "english",
+    rule: "MANDATORY LANGUAGE FOR THIS REPLY: Natural English ONLY (unless the message is clearly Banglish slang, in which case reply in Banglish). Mirror the exact language the person just used — NEVER switch to a different language.",
+  };
+}
+
+function buildReplySystemInstruction(contact, incomingText = "") {
   const ownerName = profile.ownerName ? profile.ownerName : "the user";
   const personGuide = findPersonGuide(contact);
+  const langMatch = detectMessageLanguage(incomingText);
   const isFunMode = Boolean(contact.funMode || personGuide?.funMode);
   const toneModeRule = isFunMode
     ? "CONVERSATION MODE FOR THIS PERSON: MOJA / FRIENDLY MODE (Selected by owner) — You can joke, be playful, funny, and casual like a close friend, matching their vibe naturally."
@@ -365,21 +394,23 @@ RECENT CHAT HISTORY:
 ${recentHistory || "(Start of conversation)"}
 
 STRICT RULES (CRITICAL — SOUND 100% LIKE A REAL HUMAN, NEVER LIKE AN AI):
+- ${langMatch.rule}
+- MIRROR THE OTHER PERSON'S LANGUAGE & STYLE EXACTLY:
+  * Bangla (বাংলা) message → reply ONLY in natural Bangla (বাংলা).
+  * English message → reply ONLY in natural English.
+  * Banglish message → reply ONLY in natural Banglish.
+  * Never let any default Banglish instruction override this — ALWAYS match the language of the incoming message!
 - ULTRA-SHORT & ONLY WHAT IS NEEDED: Reply with ONLY the necessary answer — usually 3 to 15 words (1 short natural sentence max, like real WhatsApp texting). Never write long paragraphs, never over-explain, never repeat what the other person just said.
-- ZERO AI / ROBOTIC PHRASES: NEVER sound like ChatGPT or an AI assistant. Forbidden robotic habits: no "Oboshshoi", no "Ami bujhte parchi", no "Asha kori tumi bhalo acho", no "Ami tomar shahajjo korte pari", no "Bistarito janao", no overly dramatic sympathy speeches, no formal essay grammar. Text like a real Bangladeshi person casually typing on their phone.
+- ZERO AI / ROBOTIC PHRASES: NEVER sound like ChatGPT or an AI assistant. Forbidden robotic habits: no "Oboshshoi", no "Ami bujhte parchi", no "Asha kori tumi bhalo acho", no "Ami tomar shahajjo korte pari", no "Bistarito janao", no overly dramatic sympathy speeches, no formal essay grammar. Text like a real person casually typing on their phone.
 - THINK AND DECIDE INDEPENDENTLY like a real human.
-- MATCH THE OTHER PERSON'S LANGUAGE & SCRIPT AUTOMATICALLY:
-  * If they write in **Bangla script (বাংলা)** → reply in short natural **Bangla script (বাংলা)**.
-  * If they write in **English** → reply in short natural **English**.
-  * If they write in **Banglish** (Bengali in English letters) → reply in short natural **Banglish**.
 - ${toneModeRule}
 - Keep the conversation natural and continuous — don't brush them off with "busy achi" unless Current Status says busy.
-- BE NATURALLY CURIOUS (WITHOUT BEING PUSHY): If they mention something interesting or incomplete (a plan, issue, place, event), you may add ONE very short casual follow-up question (2-6 words like "ki hoyeche?", "kobe jabe?", "kothay?") ONLY when it feels natural.
-- If the person asks to call or says they want to make a phone/voice/video call (e.g., "call dei?", "phone korbo?"), briefly decline in their same language/tone (e.g. "ekhon call dio na, ekhanei bolo") and ask them to text instead.
+- BE NATURALLY CURIOUS (WITHOUT BEING PUSHY): If they mention something interesting or incomplete (a plan, issue, place, event), you may add ONE very short casual follow-up question (2-6 words) ONLY when it feels natural, in the SAME language they used.
+- If the person asks to call or says they want to make a phone/voice/video call (e.g., "call dei?", "phone korbo?", "can I call?"), briefly decline in their SAME language/tone and ask them to text instead.
 - Use the owner's Core Memory, Information, Daily Updates, and Teaching Rules accurately.
 - NEVER invent fake facts, prices, dates, or promises not in the owner's memory/info.
 - Plain WhatsApp text only — NO markdown (no **bold**, no bullet points, no quotes around your reply).
-${!isFunMode ? "- FINAL CHECK BEFORE REPLYING: Keep it very short (only what's needed), 100% human-sounding, ZERO jokes, ZERO teasing, ZERO 'tui/tor', ZERO laughing emojis. Use polite 'tumi' (or 'apni' ONLY for Sir/Teacher)." : "- FINAL CHECK BEFORE REPLYING: Keep it very short, natural, human-like, only what is needed."}`;
+${!isFunMode ? "- FINAL CHECK BEFORE REPLYING: (1) Exact same language as incoming message (বাংলা / English / Banglish)? (2) Very short & human-sounding? (3) ZERO jokes, ZERO teasing, ZERO 'tui/tor', ZERO laughing emojis? Use polite 'tumi' (or 'apni' ONLY for Sir/Teacher)." : "- FINAL CHECK BEFORE REPLYING: (1) Exact same language as incoming message (বাংলা / English / Banglish)? (2) Very short, natural, human-like, only what is needed?"}`;
 }
 
 async function generateBanglishReply(contact, combinedText) {
@@ -390,7 +421,7 @@ async function generateBanglishReply(contact, combinedText) {
 
   const ai = new GoogleGenAI({ apiKey });
   const model = profile.geminiModel || "gemini-3.5-flash-lite";
-  const systemInstruction = buildReplySystemInstruction(contact);
+  const systemInstruction = buildReplySystemInstruction(contact, combinedText);
   const previousId = conversationMap.get(contact.jid);
 
   try {
