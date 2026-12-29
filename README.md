@@ -1,8 +1,25 @@
-# WhatsApp AI Personal Assistant Studio
+# Omni AI Personal Assistant Studio (WhatsApp • Messenger • Instagram • X • Imo • Telegram)
 
-A portable, self-hosted **WhatsApp AI Auto-Reply & Personal Assistant** with a modern desktop-like Web Dashboard — powered by **Google Gemini** and **Baileys** (no Chrome/browser automation required).
+A portable, self-hosted **All-Platform AI Auto-Reply & Personal Assistant** with a native Desktop App (`.exe` / Linux GUI), Terminal CLI, and Web Dashboard — powered by **Google Gemini**.
+
+Connects **WhatsApp, Facebook Messenger, Instagram DM, X (Twitter) DM, Imo, Telegram, and SMS** under one unified AI Brain, Memory, and বাংলা Summary CRM!
 
 Works on **Windows, Android (Termux), Linux, macOS, and Docker**!
+
+---
+
+## Supported Platforms & How They Connect
+
+- **WhatsApp:** Built-in Linked Devices QR Scanner (Multi-Account switcher included — zero API token needed).
+- **Imo + Personal Messenger, Personal Instagram, Personal X & SMS (100% Ban-Free Universal Phone Bridge):**
+  - Open the **All Platforms** tab in the software and copy your auto-detected **Phone Bridge URL** (e.g. `http://192.168.0.x:3456/api/bridge/incoming`).
+  - On your Android phone (connected to the same Wi-Fi), install **Notification AutoResponder** or **MacroDroid**, select **Imo, Messenger, Instagram, X**, and paste the Bridge URL as the Web Server webhook.
+  - Personal messages get ultra-short human-like replies automatically; group notifications are **100% Read-Only** (summarized in **বাংলা**, never replied to!).
+- **Official Direct Cloud APIs (Optional — No Phone Needed):**
+  - **Facebook Messenger Page:** Official Meta Graph API (`Page Access Token` + Webhook `/webhooks/meta` + built-in Local Auto-Poller).
+  - **Instagram Creator/Business:** Official Instagram Graph API (`Access Token` + Webhook + built-in Local Auto-Poller).
+  - **X (Twitter) DM:** Official X API v2 Direct Messages (`OAuth 2.0 User Access Token`).
+  - **Telegram Bot:** Official `@BotFather` token with instant built-in polling.
 
 ---
 

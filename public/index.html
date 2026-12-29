@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WhatsApp AI Bot — Personal Assistant Studio</title>
+  <title>Omni AI Studio — WhatsApp, Messenger, Instagram, X &amp; Imo Assistant</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,16 +11,20 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-icon">WA</div>
+        <div class="brand-icon">AI</div>
         <div>
-          <h1>WhatsApp AI</h1>
-          <span class="subtitle">Personal Assistant</span>
+          <h1>Omni AI Studio</h1>
+          <span class="subtitle">WA • MSG • IG • X • Imo</span>
         </div>
       </div>
 
       <nav class="nav">
         <button class="nav-btn active" data-tab="dashboard">
           <span>Dashboard &amp; QR</span>
+        </button>
+        <button class="nav-btn" data-tab="platforms">
+          <span>All Platforms</span>
+          <span class="badge" id="nav-platform-count">6</span>
         </button>
         <button class="nav-btn" data-tab="contacts">
           <span>Contacts &amp; Summary</span>
@@ -77,9 +81,12 @@
         <header class="page-header">
           <div>
             <h2>Dashboard</h2>
-            <p>Group messages strictly ignored • Personal chats-e Banglish auto-reply</p>
+            <p>WhatsApp • Messenger • Instagram • X • Imo — Personal chats auto-reply • Groups read-only</p>
           </div>
-          <button class="btn-outline" id="btn-reset-auth">Reset WhatsApp Login</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" id="btn-go-platforms" type="button">Connect Platforms</button>
+            <button class="btn-outline" id="btn-reset-auth">Reset WhatsApp Login</button>
+          </div>
         </header>
 
         <div class="stats-grid">
@@ -129,14 +136,217 @@
         </div>
       </section>
 
+      <!-- TAB: ALL PLATFORMS HUB (WHATSAPP, MESSENGER, INSTAGRAM, X, IMO, TELEGRAM) -->
+      <section class="tab-panel" id="tab-platforms">
+        <header class="page-header">
+          <div>
+            <h2>All Platforms Connect (WA • Messenger • Instagram • X • Imo)</h2>
+            <p>Sob platform ek jayga theke connect koro — eki AI Brain, Memory, Rules ar বাংলা Summary sob khanei kaj korbe!</p>
+          </div>
+          <button class="btn-primary" id="btn-save-platforms-top" type="button">Save All Platform Settings</button>
+        </header>
+
+        <!-- Universal Mobile Bridge (Imo + Personal Messenger/IG/X) -->
+        <div class="card" style="margin-bottom:16px;border-color:rgba(37,211,102,0.4);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+            <h3 style="margin-bottom:0;color:var(--accent);">1. Universal Phone Notification Bridge (Imo + Personal Messenger, Instagram, X &amp; SMS)</h3>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="inp-bridge-enabled" checked style="width:16px;height:16px;" />
+              <strong>Bridge Active</strong>
+            </label>
+          </div>
+          <p class="muted" style="margin-bottom:12px;">
+            <strong>Imo</strong> ebong tomar <strong>Personal Facebook Messenger, Instagram, X</strong> account ban-free bhabe connect korar sobcheye safe upay: Android phone-e free <strong>AutoResponder (Notification)</strong> ba <strong>MacroDroid</strong> app install kore nicher Wi-Fi Bridge URL-ta boshiye dao (PC ar Phone eki Wi-Fi-te thakbe).
+          </p>
+
+          <div class="form-grid" style="grid-template-columns:1.5fr 1fr;gap:12px;">
+            <div class="field" style="margin-bottom:0;">
+              <span>Phone Bridge Webhook URL (Android App-e Paste Koro)</span>
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="inp-bridge-url" readonly style="flex:1;" value="http://127.0.0.1:3456/api/bridge/incoming" />
+                <button class="btn-outline" id="btn-copy-bridge-url" type="button">Copy URL</button>
+              </div>
+              <small id="bridge-all-urls" class="muted"></small>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <span>Optional Secret Key (Header: <code>x-bridge-key</code> ba <code>?secret=</code>)</span>
+              <input type="password" id="inp-bridge-secret" placeholder="Khali rakhle key lagbe na" autocomplete="off" />
+              <small id="bridge-secret-status">Optional LAN protection</small>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;background:var(--panel-2);padding:11px 13px;border-radius:9px;font-size:12px;color:var(--muted);line-height:1.55;">
+            <strong style="color:var(--text);">Android Phone Setup (2 Minute):</strong>
+            1) Play Store theke <em>AutoResponder for WA / Messenger / Instagram</em> ba <em>MacroDroid</em> open koro →
+            2) Apps select koro: <strong>Imo, Messenger, Instagram, X</strong> →
+            3) Rule: <em>All messages (*)</em> → <strong>Web Server</strong> tick kore uporer <strong>Bridge URL</strong> paste koro! Group notification ashle bot sudhu বাংলায় summary korbe, reply dibe na.
+          </div>
+        </div>
+
+        <!-- Live Multi-Platform Tester -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Live Multi-Platform Reply Tester</h3>
+          <p class="muted" style="margin-bottom:10px;">Jekono platform select kore test message pathiye dekho bot kivabe reply dey ar Contacts &amp; Summary-te save kore:</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="sim-platform" class="search-input" style="min-width:140px;">
+              <option value="messenger">Messenger</option>
+              <option value="instagram">Instagram</option>
+              <option value="x">X (Twitter)</option>
+              <option value="imo">Imo</option>
+              <option value="telegram">Telegram</option>
+              <option value="sms">SMS</option>
+            </select>
+            <input type="text" id="sim-sender" class="search-input" style="min-width:140px;" placeholder="Sender Name (e.g. Rahim)" value="Rahim" />
+            <input type="text" id="sim-message" class="search-input" style="flex:1;min-width:200px;" placeholder="Message likho (বাংলা / English / Banglish)..." value="ভাই আজকে কোথায় আছো?" />
+            <button class="btn-primary" id="btn-sim-send" type="button">Test Platform Reply</button>
+          </div>
+          <p id="sim-result" class="muted" style="margin-top:9px;"></p>
+        </div>
+
+        <!-- Official Direct Cloud API Connectors Grid -->
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:16px;">
+          <!-- WhatsApp -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="margin-bottom:0;"><span class="plat-badge plat-whatsapp">WA</span> WhatsApp (Direct QR)</h3>
+              <span class="badge" id="plat-wa-state">Active</span>
+            </div>
+            <p class="muted" style="margin-bottom:12px;">Built-in Linked Devices QR Scanner diye direct personal &amp; business WhatsApp chole (kono token lage na).</p>
+            <button class="btn-outline" id="btn-plat-open-wa" type="button">Manage WhatsApp QR &amp; Accounts</button>
+          </div>
+
+          <!-- Imo -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="margin-bottom:0;"><span class="plat-badge plat-imo">IMO</span> Imo Messenger</h3>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                <input type="checkbox" id="inp-imo-enabled" checked /> Enabled
+              </label>
+            </div>
+            <p class="muted" style="line-height:1.5;">Imo-r kono official public API nei (unofficial browser login-e number ban hoy). Tai uporer <strong>Universal Phone Bridge</strong> URL tomar phone-er AutoResponder/MacroDroid-e dile Imo-te 100% safely auto-reply cholbe!</p>
+          </div>
+
+          <!-- Facebook Messenger Official API -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="margin-bottom:0;"><span class="plat-badge plat-messenger">MSG</span> Facebook Messenger (Official API)</h3>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                <input type="checkbox" id="inp-msg-enabled" /> Enabled
+              </label>
+            </div>
+            <label class="field">
+              <span>Facebook Page Access Token</span>
+              <input type="password" id="inp-msg-token" placeholder="EAA... (Meta Developer Page Token)" autocomplete="off" />
+              <small id="msg-token-status">Personal ID hole uporer Phone Bridge use koro; Page hole token dao.</small>
+            </label>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <label class="field" style="flex:1;margin-bottom:0;">
+                <span>Webhook Verify Token</span>
+                <input type="text" id="inp-msg-verify" value="omni_verify_token" />
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:18px;cursor:pointer;">
+                <input type="checkbox" id="inp-msg-poll" checked /> Local Auto-Poll
+              </label>
+            </div>
+            <div class="form-actions" style="margin-top:12px;">
+              <button class="btn-outline" data-verify-plat="messenger" type="button">Verify Messenger Token</button>
+              <span class="save-msg" id="verify-msg-messenger"></span>
+            </div>
+          </div>
+
+          <!-- Instagram Official API -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="margin-bottom:0;"><span class="plat-badge plat-instagram">IG</span> Instagram DM (Official API)</h3>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                <input type="checkbox" id="inp-ig-enabled" /> Enabled
+              </label>
+            </div>
+            <label class="field">
+              <span>Instagram / Page Access Token</span>
+              <input type="password" id="inp-ig-token" placeholder="EAA... ba IGAA... (Creator/Business IG Token)" autocomplete="off" />
+              <small id="ig-token-status">Personal IG hole Phone Bridge use koro; Creator/Pro IG hole token dao.</small>
+            </label>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <label class="field" style="flex:1;margin-bottom:0;">
+                <span>IG Account ID (Optional)</span>
+                <input type="text" id="inp-ig-id" placeholder="Auto-detected on Verify" />
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:18px;cursor:pointer;">
+                <input type="checkbox" id="inp-ig-poll" checked /> Local Auto-Poll
+              </label>
+            </div>
+            <div class="form-actions" style="margin-top:12px;">
+              <button class="btn-outline" data-verify-plat="instagram" type="button">Verify Instagram Token</button>
+              <span class="save-msg" id="verify-msg-instagram"></span>
+            </div>
+          </div>
+
+          <!-- X (Twitter) Official API -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="margin-bottom:0;"><span class="plat-badge plat-x">X</span> X / Twitter DM (API v2)</h3>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                <input type="checkbox" id="inp-x-enabled" /> Enabled
+              </label>
+            </div>
+            <label class="field">
+              <span>X OAuth 2.0 User Access Token (<code>dm.read</code>, <code>dm.write</code>)</span>
+              <input type="password" id="inp-x-token" placeholder="X API v2 User Token (athoba Phone Bridge use koro)" autocomplete="off" />
+              <small id="x-token-status">Not set (Phone Bridge diye free-tei X DM reply cholbe)</small>
+            </label>
+            <div class="form-actions">
+              <button class="btn-outline" data-verify-plat="x" type="button">Verify X Token</button>
+              <span class="save-msg" id="verify-msg-x"></span>
+            </div>
+          </div>
+
+          <!-- Telegram Bot Official API -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="margin-bottom:0;"><span class="plat-badge plat-telegram">TG</span> Telegram Bot (Bonus)</h3>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                <input type="checkbox" id="inp-tg-enabled" /> Enabled
+              </label>
+            </div>
+            <label class="field">
+              <span>Telegram Bot Token (from <code>@BotFather</code>)</span>
+              <input type="password" id="inp-tg-token" placeholder="123456789:ABCdef..." autocomplete="off" />
+              <small id="tg-token-status">100% free instant polling — kono webhook lage na!</small>
+            </label>
+            <div class="form-actions">
+              <button class="btn-outline" data-verify-plat="telegram" type="button">Verify Telegram Bot</button>
+              <span class="save-msg" id="verify-msg-telegram"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions" style="margin-top:16px;">
+          <button class="btn-primary" id="btn-save-platforms" type="button">Save All Platform Settings</button>
+          <span class="save-msg" id="platforms-save-msg"></span>
+        </div>
+      </section>
+
       <!-- TAB 2: CONTACTS & SUMMARY -->
       <section class="tab-panel" id="tab-contacts">
         <header class="page-header">
           <div>
             <h2>Contacts &amp; Conversation Summary</h2>
-            <p>Ke ki niye kotha boleche — nam sohokare AI auto-summary &amp; chat history</p>
+            <p>WhatsApp, Messenger, Instagram, X, Imo — sob platform-er nam sohokare বাংলা summary &amp; chat history</p>
           </div>
-          <input type="search" id="contact-search" class="search-input" placeholder="Nam ba number khujo..." />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="contact-platform-filter" class="search-input" style="min-width:145px;">
+              <option value="all">All Platforms</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="messenger">Messenger</option>
+              <option value="instagram">Instagram</option>
+              <option value="x">X (Twitter)</option>
+              <option value="imo">Imo</option>
+              <option value="telegram">Telegram</option>
+              <option value="sms">SMS</option>
+            </select>
+            <input type="search" id="contact-search" class="search-input" placeholder="Nam ba number khujo..." />
+          </div>
         </header>
 
         <div class="contacts-layout">

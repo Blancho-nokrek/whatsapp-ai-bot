@@ -1,7 +1,7 @@
 {
   "name": "whatsapp-ai-bot",
-  "version": "2.1.0",
-  "description": "Portable WhatsApp AI Personal Assistant Studio (Windows .exe, Linux GUI & CLI, macOS, Android Termux, Docker)",
+  "version": "3.0.0",
+  "description": "Omni AI Personal Assistant Studio — WhatsApp, Messenger, Instagram, X, Imo & Telegram (Windows .exe, Linux GUI & CLI, macOS, Android Termux, Docker)",
   "type": "module",
   "main": "desktop/main.cjs",
   "scripts": {

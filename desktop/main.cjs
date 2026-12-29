@@ -43,7 +43,7 @@ function createWindow() {
     height: 820,
     minWidth: 960,
     minHeight: 640,
-    title: "WhatsApp AI Personal Assistant Studio",
+    title: "Omni AI Personal Assistant Studio — WhatsApp, Messenger, Instagram, X & Imo",
     backgroundColor: "#0f1419",
     autoHideMenuBar: true,
     webPreferences: {

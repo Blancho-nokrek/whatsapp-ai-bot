@@ -1,5 +1,6 @@
 node_modules/
 dist/
+*.exe
 .env
 auth_info/
 auth_accounts/

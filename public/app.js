@@ -17,6 +17,23 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
 });
 
 document.getElementById("btn-go-profile").addEventListener("click", () => switchTab("accounts"));
+const goPlatBtn = document.getElementById("btn-go-platforms");
+if (goPlatBtn) goPlatBtn.addEventListener("click", () => switchTab("platforms"));
+
+function platformBadgeHtml(plat) {
+  const p = String(plat || "whatsapp").toLowerCase();
+  const labels = {
+    whatsapp: "WA",
+    messenger: "MSG",
+    instagram: "IG",
+    x: "X",
+    imo: "IMO",
+    telegram: "TG",
+    sms: "SMS",
+  };
+  const cls = labels[p] ? `plat-${p}` : "plat-messenger";
+  return `<span class="plat-badge ${cls}">${esc(labels[p] || p.toUpperCase())}</span>`;
+}
 
 // --- Escape HTML ---
 function esc(str) {
@@ -40,6 +57,10 @@ async function refreshStatus() {
 
     document.getElementById("api-key-banner").classList.toggle("hidden", data.hasApiKey);
     document.getElementById("nav-contact-count").textContent = data.totalContacts;
+    if (Array.isArray(data.activePlatforms)) {
+      const navPlat = document.getElementById("nav-platform-count");
+      if (navPlat) navPlat.textContent = data.activePlatforms.length;
+    }
     document.getElementById("stat-contacts").textContent = data.totalContacts;
     document.getElementById("stat-messages").textContent = data.totalMessages;
     document.getElementById("stat-delay").textContent = `${data.replyDelaySec}s`;
@@ -107,14 +128,18 @@ async function refreshContacts() {
 
 function renderContactList() {
   const query = (document.getElementById("contact-search").value || "").toLowerCase().trim();
+  const platFilter = (document.getElementById("contact-platform-filter")?.value || "all").toLowerCase();
   const listEl = document.getElementById("contact-list");
 
-  const filtered = allContacts.filter(
-    (c) =>
+  const filtered = allContacts.filter((c) => {
+    const cPlat = String(c.platform || "whatsapp").toLowerCase();
+    if (platFilter !== "all" && cPlat !== platFilter) return false;
+    return (
       (c.name || "").toLowerCase().includes(query) ||
       (c.phone || "").toLowerCase().includes(query) ||
       (c.summary || "").toLowerCase().includes(query)
-  );
+    );
+  });
 
   if (!filtered.length) {
     listEl.innerHTML = `<p class="muted empty-state">Kono contact pawa jayni.</p>`;
@@ -126,7 +151,7 @@ function renderContactList() {
       (c) => `
       <div class="contact-row ${c.jid === selectedJid ? "selected" : ""}" data-jid="${esc(c.jid)}">
         <div class="contact-row-top">
-          <span class="contact-name">${esc(c.name)} ${c.funMode ? "😄" : ""} ${c.muted ? "🔇" : ""}</span>
+          <span class="contact-name">${platformBadgeHtml(c.platform)}${esc(c.name)} ${c.funMode ? "😄" : ""} ${c.muted ? "🔇" : ""}</span>
           <span class="contact-phone">${esc(c.phone)}</span>
         </div>
         <div class="contact-preview">${esc(c.summary || (c.messages?.at(-1)?.text ?? "No summary yet"))}</div>
@@ -206,8 +231,8 @@ function renderContactDetail(c, forceResetInputs) {
   detailEl.innerHTML = `
     <div class="detail-header">
       <div>
-        <h3>${esc(c.name)}</h3>
-        <span class="muted">+${esc(c.phone)} • ${c.messageCount || 0} messages</span>
+        <h3>${platformBadgeHtml(c.platform)}${esc(c.name)}</h3>
+        <span class="muted">${esc(c.phone)} • ${c.messageCount || 0} messages</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="${c.funMode ? "btn-primary" : "btn-outline"}" id="btn-funmode-contact" style="padding:7px 12px;font-size:12px;">
@@ -315,6 +340,7 @@ function renderBubbles(messages) {
 }
 
 document.getElementById("contact-search").addEventListener("input", renderContactList);
+document.getElementById("contact-platform-filter")?.addEventListener("change", renderContactList);
 
 // --- Profile Form ---
 async function loadProfile() {
@@ -754,7 +780,7 @@ function renderGroupList() {
       (g) => `
       <div class="contact-row ${g.jid === selectedGroupJid ? "selected" : ""}" data-gjid="${esc(g.jid)}">
         <div class="contact-row-top">
-          <span class="contact-name">${esc(g.name)}</span>
+          <span class="contact-name">${platformBadgeHtml(g.platform)}${esc(g.name)}</span>
           <span class="contact-phone">${g.messageCount || 0} msgs</span>
         </div>
         <div class="contact-preview">${esc(g.summary || (g.messages?.at(-1)?.text ?? "Summarizing..."))}</div>
@@ -1104,6 +1130,7 @@ document.getElementById("btn-reset-factory").addEventListener("click", async () 
   selectedJid = null;
   selectedGroupJid = null;
   loadProfile();
+  loadPlatforms();
   loadDaily();
   loadRules();
   loadPersonGuides();
@@ -1217,8 +1244,188 @@ document.getElementById("btn-clear-brain").addEventListener("click", async () =>
   loadBrainMemory();
 });
 
+// --- All Platforms Connect Hub ---
+async function loadPlatforms() {
+  try {
+    const res = await fetch("/api/platforms");
+    if (!res.ok) return;
+    const p = await res.json();
+
+    document.getElementById("inp-bridge-enabled").checked = Boolean(p.bridge?.enabled);
+    const urls = p.bridge?.urls || [];
+    const bestUrl = urls.find((u) => !u.includes("127.0.0.1")) || urls[0] || "http://127.0.0.1:3456/api/bridge/incoming";
+    document.getElementById("inp-bridge-url").value = bestUrl;
+    document.getElementById("bridge-all-urls").textContent =
+      urls.length > 1 ? `Available URLs: ${urls.join("  |  ")}` : "Same PC/Termux URL: " + bestUrl;
+    document.getElementById("bridge-secret-status").textContent = p.bridge?.hasSecret
+      ? `Saved secret: ${p.bridge.secretKey}`
+      : "No secret key set (open on local Wi-Fi)";
+
+    const waState = document.getElementById("plat-wa-state");
+    if (waState) {
+      waState.textContent =
+        p.whatsapp?.connectionStatus === "open"
+          ? `Connected (+${p.whatsapp.connectedPhone || "Active"})`
+          : p.whatsapp?.connectionStatus || "Starting";
+    }
+
+    document.getElementById("inp-imo-enabled").checked = Boolean(p.imo?.enabled);
+
+    document.getElementById("inp-msg-enabled").checked = Boolean(p.messenger?.enabled);
+    document.getElementById("inp-msg-verify").value = p.messenger?.verifyToken || "omni_verify_token";
+    document.getElementById("inp-msg-poll").checked = Boolean(p.messenger?.pollEnabled);
+    document.getElementById("msg-token-status").textContent = p.messenger?.hasToken
+      ? `Saved token: ${p.messenger.pageAccessToken} ${p.messenger.pageName ? `(${p.messenger.pageName})` : ""}`
+      : "Personal ID hole uporer Phone Bridge use koro; Page hole token dao.";
+
+    document.getElementById("inp-ig-enabled").checked = Boolean(p.instagram?.enabled);
+    document.getElementById("inp-ig-id").value = p.instagram?.igAccountId || "";
+    document.getElementById("inp-ig-poll").checked = Boolean(p.instagram?.pollEnabled);
+    document.getElementById("ig-token-status").textContent = p.instagram?.hasToken
+      ? `Saved token: ${p.instagram.accessToken} ${p.instagram.username ? `(@${p.instagram.username})` : ""}`
+      : "Personal IG hole Phone Bridge use koro; Creator/Pro IG hole token dao.";
+
+    document.getElementById("inp-x-enabled").checked = Boolean(p.x?.enabled);
+    document.getElementById("x-token-status").textContent = p.x?.hasToken
+      ? `Saved token: ${p.x.userAccessToken} ${p.x.username ? `(@${p.x.username})` : ""}`
+      : "Phone Bridge diye free-tei X DM reply cholbe, athoba X API v2 token dao.";
+
+    document.getElementById("inp-tg-enabled").checked = Boolean(p.telegram?.enabled);
+    document.getElementById("tg-token-status").textContent = p.telegram?.hasToken
+      ? `Saved token: ${p.telegram.botToken} ${p.telegram.botUsername ? `(@${p.telegram.botUsername})` : ""}`
+      : "100% free instant polling — kono webhook lage na!";
+  } catch {}
+}
+
+async function savePlatformsConfig() {
+  const payload = {
+    bridge: {
+      enabled: document.getElementById("inp-bridge-enabled").checked,
+    },
+    imo: {
+      enabled: document.getElementById("inp-imo-enabled").checked,
+    },
+    messenger: {
+      enabled: document.getElementById("inp-msg-enabled").checked,
+      verifyToken: document.getElementById("inp-msg-verify").value.trim(),
+      pollEnabled: document.getElementById("inp-msg-poll").checked,
+    },
+    instagram: {
+      enabled: document.getElementById("inp-ig-enabled").checked,
+      igAccountId: document.getElementById("inp-ig-id").value.trim(),
+      pollEnabled: document.getElementById("inp-ig-poll").checked,
+    },
+    x: {
+      enabled: document.getElementById("inp-x-enabled").checked,
+    },
+    telegram: {
+      enabled: document.getElementById("inp-tg-enabled").checked,
+    },
+  };
+
+  const bSec = document.getElementById("inp-bridge-secret").value.trim();
+  if (bSec) payload.bridge.secretKey = bSec;
+  const mTok = document.getElementById("inp-msg-token").value.trim();
+  if (mTok) payload.messenger.pageAccessToken = mTok;
+  const igTok = document.getElementById("inp-ig-token").value.trim();
+  if (igTok) payload.instagram.accessToken = igTok;
+  const xTok = document.getElementById("inp-x-token").value.trim();
+  if (xTok) payload.x.userAccessToken = xTok;
+  const tgTok = document.getElementById("inp-tg-token").value.trim();
+  if (tgTok) payload.telegram.botToken = tgTok;
+
+  const res = await fetch("/api/platforms", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (res.ok) {
+    ["inp-bridge-secret", "inp-msg-token", "inp-ig-token", "inp-x-token", "inp-tg-token"].forEach((id) => {
+      document.getElementById(id).value = "";
+    });
+    const msg = document.getElementById("platforms-save-msg");
+    msg.textContent = "All platform settings saved!";
+    setTimeout(() => (msg.textContent = ""), 3000);
+    await loadPlatforms();
+    await refreshStatus();
+  }
+}
+
+document.getElementById("btn-save-platforms")?.addEventListener("click", savePlatformsConfig);
+document.getElementById("btn-save-platforms-top")?.addEventListener("click", savePlatformsConfig);
+document.getElementById("btn-plat-open-wa")?.addEventListener("click", () => switchTab("accounts"));
+
+document.getElementById("btn-copy-bridge-url")?.addEventListener("click", async () => {
+  const val = document.getElementById("inp-bridge-url").value;
+  try {
+    await navigator.clipboard.writeText(val);
+    const btn = document.getElementById("btn-copy-bridge-url");
+    btn.textContent = "Copied!";
+    setTimeout(() => (btn.textContent = "Copy URL"), 2000);
+  } catch {}
+});
+
+document.querySelectorAll("[data-verify-plat]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const plat = btn.dataset.verifyPlat;
+    const msgEl = document.getElementById(`verify-msg-${plat}`);
+    await savePlatformsConfig();
+    if (msgEl) msgEl.textContent = "Verifying...";
+    const res = await fetch(`/api/platforms/verify/${encodeURIComponent(plat)}`, { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    if (msgEl) {
+      msgEl.style.color = data.ok ? "var(--accent)" : "var(--danger)";
+      msgEl.textContent = data.ok ? data.info : data.error || "Failed";
+    }
+    loadPlatforms();
+  });
+});
+
+document.getElementById("btn-sim-send")?.addEventListener("click", async () => {
+  const platform = document.getElementById("sim-platform").value;
+  const sender = document.getElementById("sim-sender").value.trim() || "Test Friend";
+  const message = document.getElementById("sim-message").value.trim();
+  const out = document.getElementById("sim-result");
+  if (!message) {
+    out.textContent = "Age ekta test message likho!";
+    return;
+  }
+  out.style.color = "var(--muted)";
+  out.textContent = `[${platform.toUpperCase()}] AI reply toiri korche...`;
+  try {
+    const res = await fetch("/api/bridge/incoming", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        platform,
+        sender,
+        senderId: sender.toLowerCase().replace(/\s+/g, "_"),
+        message,
+        skipDelay: true,
+        fromDashboard: true,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      out.style.color = "var(--accent)";
+      out.textContent = data.reply
+        ? `[${platform.toUpperCase()}] Reply -> ${sender}: "${data.reply}" (Contacts & Summary-te save hoyeche!)`
+        : `[${platform.toUpperCase()}] Skipped (${data.skipped || "paused/no reply"})`;
+      refreshContacts();
+      refreshStatus();
+    } else {
+      out.style.color = "var(--danger)";
+      out.textContent = `Error: ${data.error || "Test failed"}`;
+    }
+  } catch (err) {
+    out.style.color = "var(--danger)";
+    out.textContent = `Error: ${err.message}`;
+  }
+});
+
 // --- Init ---
 loadProfile();
+loadPlatforms();
 loadDaily();
 loadBrainMemory();
 loadRules();
